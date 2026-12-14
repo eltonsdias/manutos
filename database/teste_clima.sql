@@ -1,0 +1,33 @@
+begin;
+do $$
+declare ids uuid[]; u bigint; e uuid; q bigint; o bigint;
+begin
+ select array_agg(id) into ids from auth.users;
+ insert into clima_private.unidades(nome) values('Teste') returning id into u;
+ insert into clima_private.empresas(nome) values('Teste') returning id into e;
+ insert into clima_private.acessos values(ids[1],'gestor',null,null,true),(ids[2],'unidade',u,null,true),(ids[3],'empresa',null,e,true) on conflict(usuario_id) do update set perfil=excluded.perfil,unidade_id=excluded.unidade_id,empresa_id=excluded.empresa_id,ativo=true;
+ perform set_config('request.jwt.claim.sub',ids[1]::text,true);
+ set local role authenticated;
+ perform public.clima_operar('perfil');
+ perform public.clima_operar('cobertura',jsonb_build_object('unidade',u,'empresa',e));
+ q:=public.clima_operar('equipamento',jsonb_build_object('unidade',u,'nota','Sala','situacao','ativo','coberto',true))::bigint;
+ perform public.clima_operar('gerar');
+ if public.clima_operar('gerar')::int<>0 then raise exception 'duplicada'; end if;
+ perform set_config('request.jwt.claim.sub',ids[2]::text,true);
+ o:=public.clima_operar('abrir',jsonb_build_object('id',q,'nota','Teste','prioridade','alta'))::bigint;
+ perform set_config('request.jwt.claim.sub',ids[3]::text,true);
+ if exists(select from public.clima_ordens where id=o) or not exists(select from public.clima_ordens where unidade_id=u and tipo='preventiva') then raise exception 'visibilidade'; end if;
+ perform set_config('request.jwt.claim.sub',ids[1]::text,true);
+ perform public.clima_operar('autorizar',jsonb_build_object('id',o));
+ perform set_config('request.jwt.claim.sub',ids[3]::text,true);
+ perform public.clima_operar('iniciar',jsonb_build_object('id',o));
+ perform public.clima_operar('registrar',jsonb_build_object('id',o,'item',(select id from public.clima_ordem_itens where ordem_id=o),'nota','ok','tecnico','teste'));
+ perform public.clima_operar('finalizar',jsonb_build_object('id',o));
+ perform set_config('request.jwt.claim.sub',ids[2]::text,true);
+ perform public.clima_operar('confirmar',jsonb_build_object('id',o));
+ perform set_config('request.jwt.claim.sub',ids[1]::text,true);
+ perform public.clima_operar('validar',jsonb_build_object('id',o));
+ if not exists(select from public.clima_ordens where id=o and status='concluida') then raise exception 'fluxo'; end if;
+ reset role;
+end $$;
+rollback;
