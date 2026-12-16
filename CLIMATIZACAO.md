@@ -2,19 +2,17 @@
 
 A raiz da branch abre a interface 2.0. Para homologação sirva index.html por HTTPS ou localhost. A versão anterior permanece na main. O banco já recebeu database/manutos_climatizacao_isolada.sql. Não reaplique.
 
-## Acesso
-O login usa Supabase Auth. Antes de admitir novos usuários externos, revisar os privilégios das tabelas e fotos do sistema antigo no mesmo projeto. Os perfis antigos não concedem acesso à versão 2.0. O administrador deve confirmar a identidade e o UUID da conta em Authentication e vincular o usuário via SQL administrativo. Não publicar UUIDs reais nem credenciais.
+## Acesso pelo painel
 
-```sql
-select id,nome from clima_private.unidades;
-select id,nome from clima_private.empresas;
--- Escolher apenas a linha adequada, substituindo os identificadores.
-insert into clima_private.acessos(usuario_id,perfil) values ('<uuid>','gestor');
-insert into clima_private.acessos(usuario_id,perfil,unidade_id) values ('<uuid>','unidade',<id>);
-insert into clima_private.acessos(usuario_id,perfil,empresa_id) values ('<uuid>','empresa','<uuid_empresa>');
--- Suspender
-update clima_private.acessos set ativo=false where usuario_id='<uuid>';
-```
+O gestor abre Unidades de saúde, seleciona a unidade e confere endereço, aparelhos e prestadora. Para uma unidade nova, cadastre o nome e endereço e depois os aparelhos. Em Usuários e acessos, escolha a unidade e informe o e-mail autorizado. Para a prestadora, use Empresas e vínculos. Cada conta tem um único vínculo ativo. Não compartilhe senhas.
+
+O código é mostrado uma vez. Copie as instruções e entregue por canal privado. Ele expira em sete dias. O usuário sem senha escolhe Primeiro acesso, confirma o e-mail se solicitado pelo Supabase, entra e informa o código. Quem já possui conta entra diretamente e usa o código. Para trocar o vínculo, suspenda a conta e gere novo código. O gestor inicial é provisionado administrativamente.
+
+## Visita preventiva
+
+A empresa abre Manutenção preventiva e usa Imprimir ficha na OS da unidade antes da visita. O relatório operacional da OS serve para consultar os resultados registrados. A unidade confere os itens e fotos e pode confirmar ou devolver com justificativa. A confirmação segue para o gestor concluir.
+
+As fotos são privadas e podem ser anexadas na abertura da corretiva ou em Fotos nas OS em andamento. Confira eventuais avisos de falha. O mapa é uma busca por endereço e depende do Google Maps.
 
 ## Operação
 1. Conferir a cópia independente dos nomes das unidades ativas. Cadastrar a empresa e vinculá-la à unidade. Alterar o vínculo afeta apenas futuras liberações e gerações.

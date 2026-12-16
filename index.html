@@ -19,8 +19,48 @@ input,select,textarea{display:block;width:100%;margin-top:5px}button,summary{cur
 summary{line-height:2}summary b{margin-right:10px}h2{margin-top:28px}#msg{position:sticky;top:0;z-index:2;background:#553723;color:white;padding:12px}#msg:empty{display:none}#login{max-width:400px;margin:10vh auto;display:grid;grid-template-columns:1fr}img{width:112px;height:95px;object-fit:cover;border-radius:8px}body.busy{pointer-events:none;opacity:.72}details details{background:#111722}p,summary{overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;margin:18px 0}td,th{text-align:left;padding:10px;border-bottom:1px solid #35415a}th{color:#89baff}#papel{display:none}
 @media print{body>*{display:none!important}#papel{display:block!important}body,body.busy,#papel *{background:white;color:black;opacity:1;font-size:10pt}#papel h2{font-size:14pt}td,th{padding:5px}tr{break-inside:avoid}#papel div{overflow:visible!important}}
-</style></head><body>
-<header><strong><i class="fa-solid fa-snowflake"></i> ManutOS <b>2.0</b></strong><span>Gestão de Climatização</span><div id="who"></div></header>
+@media screen{
+:root{--blue:#135bc1;--ink:#132b46;--line:#dbe4ed;--muted:#546b82;--paper:#fff;--bg:#f2f6fa}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 'Plus Jakarta Sans',Arial,sans-serif}
+header{position:fixed;left:0;top:0;bottom:0;width:238px;display:block;background:#102840;color:white;padding:26px 16px;overflow:auto;z-index:4}
+header strong{display:block;padding:0 8px}header span{color:#aac5db;display:block;padding:0 9px;font-size:12px}
+header b,header i{color:#67decc}header nav{display:grid;gap:4px;margin:26px 0}
+header button,header button:hover{background:transparent;border:none;color:#c3d6e6;text-align:left;font-weight:600;display:flex;gap:12px;align-items:center}
+header button.on,header button:hover{background:#244866;color:white}
+header button.on{box-shadow:inset 3px 0 #60dfc8}
+header i{width:19px;text-align:center}header nav small{margin:16px 10px 5px;color:#99b4cb}
+#who{border-top:1px solid #365168;padding:15px 8px;overflow-wrap:anywhere;color:#d1e1ee;font-size:13px}
+main{margin:0 0 0 238px;max-width:1700px;padding:28px clamp(18px,3vw,52px) 64px}
+#msg{margin-left:238px;background:#fff0c9;color:#693d12;z-index:3;overflow-wrap:anywhere}
+body.auth main,body.auth #msg{margin:0}body.auth header{position:static;width:100%;padding:20px 6%}body.auth nav,body.auth #who:empty{display:none}
+#login{max-width:450px;margin:6vh auto;padding:30px;gap:12px;box-shadow:0 15px 50px #173b6010}#login form{grid-template-columns:1fr}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.28;margin:0 0 12px}h1{font-size:clamp(24px,2.4vw,34px)}h2{font-size:20px;margin-top:22px}h3{font-size:16px}p,label,small{color:var(--muted)}p{margin:6px 0 14px}small{font-size:12px}
+section,details,article,details details{background:white;border:1px solid var(--line);box-shadow:0 2px 4px #142f4804;border-radius:14px;min-width:0}
+details[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+summary{line-height:1.6}summary::marker{color:var(--blue)}b,th,a{color:var(--blue)}a{text-decoration:none;font-weight:700}
+button,input,select,textarea{background:white;border:1px solid #ccd8e4;color:var(--ink);font:inherit;border-radius:8px;padding:10px 13px}
+button{cursor:pointer;color:var(--blue);font-weight:700;margin:3px 3px 3px 0}button:hover,button.on,form button,.primary{background:var(--blue);border-color:var(--blue);color:white}form button:hover,.primary:hover{background:#104999}
+input,select,textarea{min-width:0}textarea{min-height:100px}form{align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}label{min-width:0;font-size:13px;font-weight:600}
+.wide{grid-column:1/-1}th,td{border-color:var(--line);font-size:13px}th{background:#f2f7fc;color:#405f7e}table{margin:8px 0}
+.top,.spread{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}.top{margin-bottom:22px}.top h1{margin:5px 0}.top small,.eyebrow,header nav small{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0}
+.tile{margin:0;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;padding:18px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:13px}
+.tile:hover{background:#fbfdff;border-color:#71a9e5;color:var(--blue)}.tile strong{font-size:30px;grid-column:1/-1;color:var(--ink);margin-top:6px}.tile i{padding:10px;background:#e5f1ff;border-radius:11px;color:var(--blue)}
+.tile:nth-child(2) i{background:#fff1d9;color:#ac6206}.tile:nth-child(3) i{background:#e4f8f3;color:#007c68}.tile:nth-child(4) i{background:#eeeafd;color:#7350bb}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.cols section{margin:0;padding:22px}
+.line{padding:13px 0;border-bottom:1px solid #edf1f6}.line:last-child{border:0}
+.pill{display:inline-block;font-size:12px;font-weight:700;background:#e8f2ff;color:#1459a3;padding:4px 10px;border-radius:30px}
+.warn{color:#935109;background:#fff2d8}.good{color:#076853;background:#dcf7ee}
+progress{height:10px;width:100%;border:0;border-radius:12px;overflow:hidden;background:#e5eef5;accent-color:#128a84}progress::-webkit-progress-bar{background:#e5eef5}progress::-webkit-progress-value{background:#168c87}
+.tip{background:#eaf4ff;border-color:#c6dff7}.tip p{color:#335c83}
+.tabline{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabline>*{flex:1;min-width:min(170px,100%);margin:0}
+.avatar{width:36px;height:36px;border-radius:12px;background:#24506d;display:grid;place-items:center;font-weight:800;margin-bottom:8px}
+#papel{display:none}iframe{width:100%;height:300px;border:0;border-radius:12px}
+@media(max-width:1050px){.tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:760px){header{position:static;width:100%;padding:14px 12px 8px}header nav{display:flex;overflow:auto;flex-wrap:nowrap;margin:10px 0 0}header button{white-space:nowrap;padding:9px}header nav small,header span,.avatar{display:none}#who{display:flex;align-items:center;justify-content:space-between;padding:0 8px;border:0}main,#msg{margin:0}main{padding:18px 12px}.tile{padding:12px}.tile i{display:none}.tiles{gap:8px}.tile strong{font-size:25px}.cols section,section,details{padding:14px}.row{gap:4px}form{grid-template-columns:1fr}}
+}
+@media print{@page{size:A4;margin:13mm}#papel table{width:100%;table-layout:fixed}#papel td,#papel th{border:1px solid #777;overflow-wrap:anywhere;font:9pt Arial}#papel .visita td{height:16mm}#papel .visita th:last-child{width:36%}#papel .assina{break-inside:avoid;margin-top:12mm}thead{display:table-header-group}}</style></head><body class="auth">
+<header><strong><i class="fa-solid fa-snowflake"></i> ManutOS <b>2.0</b></strong><span>Gestão de Climatização</span><nav id="menu"></nav><div id="who"></div></header>
 <div id="msg" role="status"></div><div id="papel"></div><main id="app"></main>
 <script>
 const db=supabase.createClient('https://whrvsexngphgucpnibus.supabase.co','sb_publishable_HMw5Zod77Ym_PC1fbowfPA_7By4N_mS',{auth:{storageKey:'manutos-clima-v2'}})
@@ -34,21 +74,24 @@ const choices=s=>s.split(' ').map(id=>({id,nome:id}))
 const form=(a,t,body,id='')=>'<form data-action="'+a+'" data-id="'+id+'">'+body+'<button>'+t+'</button></form>'
 async function data(req){const {error,data}=await req;if(error)throw error;return data}
 const rpc=(acao,d={})=>data(db.rpc('clima_operar',{acao,d}))
-let perfil,units,companies,orders,equip,page='OS',role,filter='',busy=false
+let perfil,units,companies,orders,equip,page='Painel',role,filter='',busy=false
 async function all(table){
  const rows=[]
  for(;;){const part=await data(db.from('clima_'+table).select('*').order('id',{ascending:false}).range(rows.length,rows.length+499));rows.push(...part);if(part.length<500)return rows}
 }
-function login(){
+function login(){document.body.classList.add('auth');el('menu').innerHTML=''
  el('who').innerHTML=''
- app.innerHTML='<section id="login"><h2>Acessar o ManutOS</h2>'+form('login','Entrar',field('email','E-mail','','email',true)+field('password','Senha','','password',true))+'</section>'
+ app.innerHTML='<section id="login"><h2>Acessar o ManutOS</h2><p>Entre para acessar seu painel. Se recebeu um código e ainda não tem senha, escolha Primeiro acesso.</p>'+form('login','Entrar',field('email','E-mail','','email',true)+field('password','Senha','','password',true))+btn('primeiro','Primeiro acesso')+'</section>'
 }
 const desc=q=>[q.ambiente,q.patrimonio||'Sem patrimônio',q.marca,q.modelo,q.capacidade_btu&&q.capacidade_btu+' BTU/h'].filter(Boolean).join(' · ')
 const unit=id=>units.find(u=>u.id==id)?.nome||''
 async function refresh(){
  if(!(await db.auth.getSession()).data.session)return login()
  el('who').innerHTML=btn('sair','Sair')
- perfil=await rpc('perfil');role=perfil.perfil;units=perfil.unidades||[];companies=perfil.empresas||[]
+ try{perfil=await rpc('perfil')}catch(error){
+ if(!error.message.includes('não liberado'))throw error
+ document.body.classList.add('auth');el('menu').innerHTML='';app.innerHTML='<section id="login"><h2>Ativar acesso</h2><p>Informe o código entregue pelo gestor para este e-mail.</p>'+form('ativar','Ativar vínculo',field('codigo','Código de acesso','','text',true))+'</section>';return}
+ role=perfil.perfil;usuarios=role==='gestor'?await rpc('usuarios'):[];document.body.classList.remove('auth');units=perfil.unidades||[];companies=perfil.empresas||[]
  ;[orders,equip]=await Promise.all([all('ordens'),role==='empresa'?[]:all('equipamentos')])
  el('who').innerHTML=esc(role==='unidade'?unit(perfil.unidade):role)+' &nbsp; '+btn('sair','Sair')
  render()
@@ -128,33 +171,129 @@ async function consultar(){
  render()
 }
 
+let usuarios=[],foco='',etapa='',tipo='',mesOS=''
+const ico=n=>'<i aria-hidden="true" class="fa-solid fa-'+n+'"></i> '
+const go=(p,t,cls='')=>btn('tab',t,p).replace('<button','<button class="'+cls+'"')
+const ativo=q=>q.situacao!=='desativado'
+const local=id=>units.find(u=>u.id==id)||{}
+const empresa=id=>companies.find(e=>e.id===id)?.nome||'Sem prestadora'
+const mesAtual=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date()).slice(0,7)
+const fmtMes=m=>m.slice(0,7).split('-').reverse().join('/')
+const est={aguardando_autorizacao:'Aguardando liberação',autorizada:'Liberada',em_execucao:'Em execução',aguardando_confirmacao:'Aguardando unidade',aguardando_validacao:'Aguardando gestor',concluida:'Concluída',rejeitada:'Rejeitada',cancelada:'Cancelada'}
+const textos={Painel:'Painel do gestor',OS:'Ordens de serviço',Corretiva:'Solicitar manutenção',Preventivas:'Manutenção preventiva',Unidades:'Unidades de saúde',Aparelhos:'Aparelhos',Acessos:'Usuários e acessos',Empresas:'Empresas e vínculos',Medição:'Medição mensal','Prévia LSA':'Prévia LSA'}
+const statusOS=o=>'<span class="pill '+(o.status==='concluida'?'good':o.status.startsWith('aguardando')?'warn':'')+'">'+(est[o.status]||label(o.status))+'</span>'
+const porUnidade=u=>equip.filter(q=>q.unidade_id==u&&ativo(q))
+const temAcesso=u=>usuarios.some(a=>a.ativo&&a.unidade==u)
+const fotosInput='<label class="wide">Fotos do aparelho · opcional<input type="file" multiple name="fotos" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP, até 6 MB cada. Não fotografe pacientes ou prontuários.</small></label>'
+function mapa(id){
+ const end=local(id).endereco
+ if(!end)return '<p>Endereço pendente de cadastro</p>'
+ const q=encodeURIComponent(end+', Mogi das Cruzes, SP, Brasil')
+ return '<p>'+ico('location-dot')+esc(end)+'　<a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query='+q+'">Abrir mapa ↗</a></p><details><summary>Ver mapa da unidade</summary><div data-mapa="'+esc(q)+'"></div></details>'
+}
+document.addEventListener('toggle',e=>{
+ if(!e.target.open)return
+ const m=e.target.querySelector(':scope > [data-mapa]')
+ if(m&&!m.childElementCount){const frame=document.createElement('iframe');frame.title='Localização da unidade';frame.referrerPolicy='no-referrer';frame.src='https://www.google.com/maps?q='+m.dataset.mapa+'&output=embed';m.append(frame)}
+},true)
+function topo(){
+ const gestor=role==='gestor',uni=role==='unidade'
+ const menu=[['Painel','chart-pie'],['OS','clipboard-list'],['Preventivas','calendar-check'],...(role!=='empresa'?[['Corretiva','circle-plus']]:[]),...(gestor?['Cadastros',['Unidades','hospital'],['Aparelhos','snowflake'],['Acessos','users'],['Empresas','building'],'Financeiro',['Medição','calculator'],['Prévia LSA','file-lines']]:uni?[['Aparelhos','snowflake']]:[])]
+ el('menu').innerHTML=menu.map(x=>typeof x==='string'?'<small>'+x+'</small>':go(x[0],ico(x[1])+(x[0]==='Painel'?'Visão geral':textos[x[0]]),x[0]===page?'on':'')).join('')
+ const nome=gestor?'Gestor':uni?unit(perfil.unidade):perfil.prestadora
+ el('who').innerHTML='<div class="avatar">'+esc(nome?.[0])+'</div>'+esc(nome)+btn('sair',ico('arrow-right-from-bracket')+'Sair')
+ app.innerHTML='<div class="top"><div><small>Saúde　/　Mogi das Cruzes</small><h1>'+(!gestor&&page==='Painel'?(uni?'Painel da unidade':'Painel da empresa'):textos[page])+'</h1></div><div>'+btn('refresh',ico('rotate')+'Atualizar')+(role!=='empresa'&&page!=='Corretiva'?go('Corretiva','＋ Nova corretiva','primary'):'')+'</div></div>'
+}
+function dashboard(){
+ const gestor=role==='gestor',uni=role==='unidade',mes=mesAtual(),ativos=equip.filter(ativo)
+ const demandas=gestor?['aguardando_autorizacao','aguardando_validacao']:uni?['aguardando_confirmacao']:['autorizada','em_execucao']
+ const fila=orders.filter(o=>demandas.includes(o.status)),prev=orders.filter(o=>o.tipo==='preventiva'&&o.competencia.startsWith(mes)),prontas=prev.filter(o=>o.status==='concluida')
+ const operacionais=units.filter(u=>porUnidade(u.id).length),sem=operacionais.filter(u=>!u.empresa),semLogin=operacionais.filter(u=>!temAcesso(u.id))
+ const tile=(t,n,icon,p,id='')=>btn(p,esc(t)+ico(icon)+'<strong>'+esc(n)+'</strong>',id).replace('<button','<button class="tile"')
+ app.innerHTML+='<div class="spread"><b>'+esc(uni?unit(perfil.unidade):gestor?'Resumo da rede':perfil.prestadora)+'</b><small>'+new Date().toLocaleDateString('pt-BR',{dateStyle:'long'})+'</small></div>'+
+ '<div class="tiles">'+(gestor?tile('Unidades com aparelhos',operacionais.length,'hospital','tab','Unidades'):tile('Ordens recebidas',orders.length,'clipboard','tab','OS'))+
+ tile(gestor?'Para liberar':uni?'Para validar':'Para iniciar',orders.filter(o=>o.status===demandas[0]).length,'clock','fila',demandas[0])+
+ tile('Preventivas do mês',prev.length,'calendar-check','tab','Preventivas')+
+ (role==='empresa'?tile('Em execução',orders.filter(o=>o.status==='em_execucao').length,'screwdriver-wrench','fila','em_execucao'):tile('Aparelhos ativos',ativos.length,'snowflake','tab','Aparelhos'))+'</div>'
+ const linha=(t,b)=>'<div class="line spread"><span>'+t+'</span>'+b+'</div>'
+ app.innerHTML+='<div class="cols"><section><div class="spread"><h3>Próximas ações</h3><span class="pill">'+fila.length+' OS</span></div>'+
+ (fila.slice(0,5).map(o=>linha('#'+o.id+' · '+esc(o.unidade_nome)+'<br>'+statusOS(o),btn('ver','Abrir OS',o.id))).join('')||'<p>Sem ordens aguardando sua ação.</p>')+
+ (gestor?linha(semLogin.length+' unidades sem login ativo',go('Acessos','Gerenciar acessos'))+linha(sem.length+' unidades sem prestadora',go('Empresas','Vincular empresa'))+linha(orders.filter(o=>o.status==='aguardando_validacao').length+' atendimentos para concluir',btn('fila','Conferir','aguardando_validacao')):uni?go('Aparelhos','Ver meus aparelhos'):go('Preventivas','Imprimir fichas de visita'))+
+ '</section><section><h3>Preventivas · '+fmtMes(mes)+'</h3><strong>'+prontas.length+' de '+prev.length+'</strong><p>Ordens concluídas no mês de referência</p><progress max="'+Math.max(1,prev.length)+'" value="'+prontas.length+'"></progress>'+
+ (gestor?linha('Unidades com prestadora',operacionais.length-sem.length+' / '+operacionais.length)+linha('Aparelhos baixados',equip.length-ativos.length):'')+go('Preventivas','Acompanhar preventivas')+'</section></div>'
+ if(uni)app.innerHTML+='<section><h3>'+esc(unit(perfil.unidade))+'</h3>'+mapa(perfil.unidade)+'</section>'
+ if(gestor)app.innerHTML+='<section><div class="spread"><h3>Unidades e cobertura</h3>'+go('Unidades','Todas as unidades')+'</div>'+operacionais.sort((a,b)=>porUnidade(b.id).length-porUnidade(a.id).length).slice(0,6).map(u=>linha(esc(u.nome)+'<br><small>'+porUnidade(u.id).length+' aparelhos · '+(temAcesso(u.id)?'Acesso ativo':'Sem login')+' · '+esc(empresa(u.empresa))+'</small>',btn('cad','Gerenciar',u.id))).join('')+'</section>'
+ app.innerHTML+='<section><div class="spread"><h3>Últimas ordens</h3>'+go('OS','Ver todas')+'</div>'+ (orders.slice(0,5).map(o=>linha('#'+o.id+' · '+esc(o.unidade_nome)+' · '+o.tipo+' '+statusOS(o),btn('ver','Abrir',o.id))).join('')||'<p>Nenhuma OS registrada.</p>')+'</section>'
+}
+function filtrar(campo,bloco){
+ el(campo).oninput=e=>{for(const t of el(bloco).children)t.hidden=!t.querySelector('summary').textContent.toLowerCase().includes(e.target.value.toLowerCase().trim())}
+}
+const unidadeSelect=(v='',todos='Todas as unidades')=>select('unidade','Unidade',[{id:'',nome:todos},...units],v)
+const acessoForm=(u,e)=>form('convidar','Gerar código de acesso',field('email','E-mail de quem vai acessar','','email',true)+(u?'<input type="hidden" name="unidade" value="'+u+'">':e?'<input type="hidden" name="empresa" value="'+e+'">':unidadeSelect('','Selecione a unidade')))
+const vinculo=u=>form('cobertura','Salvar prestadora',select('empresa','Empresa responsável',[{id:'-',nome:'Sem prestadora'},...companies],u.empresa),u.id)
+function cadastros(){
+ if(page==='Unidades'){
+ app.innerHTML+='<details><summary>＋ Cadastrar unidade</summary>'+form('unidade','Criar unidade',field('nota','Nome da unidade','','text',true)+field('endereco','Rua, número e bairro','','text',true))+'</details><input id="bu" placeholder="Buscar unidade"><div id="cu">'+units.map(u=>'<details id="u'+u.id+'" '+(foco==u.id?'open':'')+'><summary>'+esc(u.nome)+'　<span class="pill">'+porUnidade(u.id).length+' aparelhos</span>　<span class="pill '+(temAcesso(u.id)?'good':'warn')+'">'+(temAcesso(u.id)?'Login ativo':'Sem login')+'</span></summary>'+mapa(u.id)+form('endereco','Salvar endereço',field('nota','Endereço',u.endereco,'text',true),u.id)+'<h3>Aparelhos e solicitações</h3>'+btn('inventario','Ver ou cadastrar aparelhos',u.id)+btn('pedir','Abrir corretiva',u.id)+'<h2>Quem pode acessar</h2>'+usuarios.filter(a=>a.unidade==u.id).map(usuarioLinha).join('')+acessoForm(u.id)+'<h2>Manutenção preventiva</h2>'+vinculo(u)+'</details>').join('')+'</div>'
+ filtrar('bu','cu');if(foco)el('u'+foco)?.scrollIntoView({block:'start'});return
+ }
+ if(page==='Empresas'){
+ app.innerHTML+='<details><summary>＋ Cadastrar empresa</summary>'+form('empresa','Salvar empresa',field('nota','Razão social','','text',true))+'</details>'+companies.map(e=>'<section><h3>'+esc(e.nome)+'</h3><p>'+units.filter(u=>u.empresa===e.id).length+' unidades vinculadas</p>'+usuarios.filter(a=>a.empresa===e.id).map(usuarioLinha).join('')+acessoForm(null,e.id)+'</section>').join('')+'<h2>Vínculos por unidade</h2><p>Ao vincular, a rotina diária poderá gerar a preventiva do mês e liberá-la à empresa.</p>'+units.map(u=>'<details><summary>'+esc(u.nome)+' · '+esc(empresa(u.empresa))+'</summary>'+vinculo(u)+'</details>').join('');return
+ }
+ if(page==='Acessos'){
+ app.innerHTML+='<section><h3>Novo acesso de unidade</h3><p>Escolha a unidade e informe o e-mail. Entregue o código em canal privado. No primeiro acesso, o usuário cria a senha e confirma o e-mail. Só verá os aparelhos e as OS da unidade vinculada.</p>'+acessoForm()+go('Unidades','Cadastrar unidade')+go('Empresas','Criar acesso de empresa')+'</section><section><h3>Contas e convites</h3>'+usuarios.map(usuarioLinha).join('')+'</section>';return
+ }
+}
+function usuarioLinha(a){
+ return '<div class="spread line"><div>'+esc(a.email)+'<br><small>'+esc(a.perfil==='gestor'?'Gestor':a.unidade?unit(a.unidade):empresa(a.empresa))+' · '+(a.expira?'Código válido até '+new Date(a.expira).toLocaleString('pt-BR'):a.ativo?'Ativo':'Suspenso')+'</small></div>'+(a.expira?btn('cancelar_convite','Cancelar código',usuarios.indexOf(a)):a.ativo&&a.perfil!=='gestor'?btn('suspender','Suspender',a.uid):'')+'</div>'
+}
 function render(){
- const tabs=['OS',...(role==='empresa'?[]:['Corretiva']),...(role==='gestor'?['Aparelhos','Unidades','Medição','Prévia LSA']:[])]
- app.innerHTML='<nav>'+tabs.map(t=>btn('tab',t,t).replace('<button','<button class="'+(page===t?'on':'')+'"')).join('')+btn('refresh','↻ Atualizar')+'</nav>'
+ topo()
+ if(page==='Painel')return dashboard()
  if(page==='Prévia LSA'&&role==='gestor')return medicao()
  if(page==='Medição'&&role==='gestor')return painel()
- if(page==='Unidades'){
- app.innerHTML+='<h2>Unidades e contratos</h2><section>'+form('unidade','Adicionar unidade',field('nota','Unidade','','text',true))+form('empresa','Adicionar empresa',field('nota','Empresa de manutenção','','text',true))+'</section>'+units.map(u=>'<section><b>'+esc(u.nome)+'</b> · ID '+u.id+form('cobertura','Salvar vínculo',select('empresa','Empresa responsável',[{id:'-',nome:'Sem cobertura'},...companies],u.empresa),u.id)+'</section>').join('')+btn('gerar','Gerar preventivas faltantes deste mês');return
- }
+ if(['Unidades','Empresas','Acessos'].includes(page))return cadastros()
  if(page==='Aparelhos'){
- app.innerHTML+='<h2>Inventário · '+equip.length+'</h2><details><summary>＋ Cadastrar aparelho</summary>'+editor()+'</details>'+equip.map(q=>'<details><summary>'+esc(unit(q.unidade_id)+' · '+desc(q)+' · '+q.situacao)+'</summary>'+btn('editar','Editar ou transferir',q.id)+btn('historico','Histórico',q.id)+'<div id="ed'+q.id+'"></div></details>').join('');return
+ const lista=equip.filter(q=>!foco||q.unidade_id==foco)
+ app.innerHTML+='<div class="tabline">'+(role==='gestor'?unidadeSelect(foco):'')+'<label>Buscar<input id="ba" placeholder="Patrimônio, ambiente ou marca"></label></div>'+
+ (role==='gestor'?'<details><summary>＋ Cadastrar aparelho</summary>'+editor({unidade_id:foco||undefined})+'</details>':'')+
+ '<p>'+lista.filter(ativo).length+' ativos · '+lista.filter(q=>!ativo(q)).length+' baixados</p><div id="ca">'+lista.map(q=>'<details><summary>'+esc(q.patrimonio||'Sem patrimônio')+' · '+esc(q.ambiente)+' · '+esc(q.marca)+'<br><small>'+esc(unit(q.unidade_id))+' · '+esc(q.tipo)+' · '+esc(q.situacao)+'</small></summary>'+(ativo(q)?btn('pedidoItem','Solicitar manutenção',q.id):'')+(role==='gestor'?btn('editar','Editar, transferir ou baixar',q.id)+btn('historico','Histórico',q.id)+'<div id="ed'+q.id+'"></div>':'')+'</details>').join('')+'</div>'
+ filtrar('ba','ca');if(role==='gestor')app.querySelector('select').onchange=e=>{foco=e.target.value;render()};return
  }
  if(page==='Corretiva'){
- const list=equip.filter(q=>q.situacao!=='desativado').map(q=>({id:q.id,nome:unit(q.unidade_id)+' · '+desc(q)}))
- app.innerHTML+='<h2>Solicitar manutenção corretiva</h2><section>'+(list.length?form('abrir','Enviar ao gestor',select('id','Aparelho',list)+select('prioridade','Prioridade',choices('baixa normal alta urgente'),'normal')+'<label>Problema<textarea name="nota" required></textarea></label>')+'<p>Abra a OS após o envio para anexar fotos.</p>':'Nenhum aparelho disponível. Solicite o cadastro ao gestor.')+'</section>';return
+ const uid=role==='unidade'?perfil.unidade:foco
+ const list=porUnidade(uid).map(q=>({id:q.id,nome:desc(q)}))
+ app.innerHTML+='<section>'+(role==='gestor'?unidadeSelect(uid,'Selecione a unidade'):'<h3>'+esc(unit(uid))+'</h3>')+(uid?mapa(uid):'')+(list.length?form('abrir','Enviar ao gestor',select('id','Aparelho · ambiente e patrimônio',[{id:'',nome:'Selecione o aparelho'},...list])+select('prioridade','Prioridade',choices('baixa normal alta urgente'),'normal')+'<label class="wide">O que está acontecendo?<textarea name="nota" required placeholder="Descreva o defeito e quando começou"></textarea></label>'+fotosInput):uid?'<p>Sem aparelhos ativos nesta unidade.</p>'+(role==='gestor'?btn('inventario','Cadastrar aparelho',uid):'Solicite o cadastro ao gestor.'):'<p>Escolha a unidade para carregar os aparelhos dela.</p>')+'</section>'
+ if(role==='gestor')app.querySelector('select[name=unidade]').onchange=e=>{foco=e.target.value;render()};return
  }
- const open=orders.filter(o=>!['concluida','rejeitada'].includes(o.status))
- app.innerHTML+='<div class="row">'+[['Corretivas abertas',open.filter(o=>o.tipo==='corretiva')],['Preventivas abertas',open.filter(o=>o.tipo==='preventiva')],['Concluídas',orders.filter(o=>o.status==='concluida')]].map(([t,r])=>'<article>'+t+'<b>'+r.length+'</b></article>').join('')+'</div><h2>Ordens de serviço</h2><input id="search" placeholder="Buscar por OS, unidade, tipo ou situação" value="'+esc(filter)+'"><div id="list"></div>'
- el('search').oninput=e=>{filter=e.target.value;listOrders()};listOrders()
+ if(page==='Preventivas'){
+ tipo='preventiva'
+ app.innerHTML+='<section class="tip"><h3>'+ (role==='empresa'?'Prepare a visita':role==='unidade'?'Confira o atendimento':'Programação mensal')+'</h3><p>'+(role==='empresa'?'Imprima a ficha antes da visita. Depois, registre o resultado por aparelho, anexe fotos e envie para a unidade.':role==='unidade'?'Abra a OS para conferir os serviços e as fotos. Confirme a visita ou devolva para correção.':'Cada unidade com aparelhos cobertos e prestadora vinculada recebe uma OS mensal. A emissão manual libera as ordens faltantes do mês atual.')+'</p>'+(role==='gestor'?go('Empresas','Gerenciar vínculos')+btn('gerar','Gerar preventivas de '+fmtMes(mesAtual())):'')+'</section>'
+ }
+ app.innerHTML+='<div class="tabline"><label>Pesquisa<input id="search" placeholder="Nº, unidade ou descrição" value="'+esc(filter)+'"></label>'+select('status','Situação',[{id:'',nome:'Todas'},...Object.entries(est).map(([id,nome])=>({id,nome}))],etapa)+(page==='OS'?select('tipo','Tipo',[{id:'',nome:'Todos'},...choices('preventiva corretiva')],tipo):'')+field('mes','Competência',mesOS,'month')+'</div><div id="list"></div>'
+ el('search').oninput=e=>{filter=e.target.value;listOrders()}
+ app.querySelector('[name=status]').onchange=e=>{etapa=e.target.value;listOrders()}
+ if(page==='OS')app.querySelector('[name=tipo]').onchange=e=>{tipo=e.target.value;listOrders()}
+ app.querySelector('[name=mes]').onchange=e=>{mesOS=e.target.value;listOrders()}
+ listOrders()
 }
 function listOrders(){
- el('list').innerHTML=orders.map(o=>{
- let title='#'+o.id+' · '+o.unidade_nome+' · '+o.tipo+' · '+o.competencia.slice(0,7).split('-').reverse().join('/')
- if(!(title+' '+label(o.status)+' '+o.descricao).toLowerCase().includes(filter.toLowerCase()))return ''
- return '<details><summary><b>'+label(o.status)+'</b>'+esc(title)+'</summary><p>'+esc(o.descricao||'Preventiva mensal')+' · '+esc(o.prioridade)+'</p><div id="os'+o.id+'">'+btn('detalhe','Ver itens, fotos e ações',o.id)+'</div></details>'
- }).join('')||'<p>Nenhuma OS encontrada.</p>'
+ el('list').innerHTML=orders.filter(o=>(!etapa||etapa===o.status)&&(!tipo||tipo===o.tipo)&&o.competencia.startsWith(mesOS)&&('#'+o.id+' '+o.unidade_nome+' '+o.descricao).toLowerCase().includes(filter.trim().toLowerCase())).map(o=>'<section><div class="spread"><div><small>OS #'+o.id+' · '+o.tipo+' · '+fmtMes(o.competencia)+'</small><h3>'+esc(o.unidade_nome)+'</h3></div>'+statusOS(o)+'</div><p>'+esc(o.descricao||'Visita preventiva mensal')+'</p>'+btn('detalhe',o.status==='aguardando_confirmacao'&&role==='unidade'?'Conferir e validar':'Abrir OS',o.id)+(o.tipo==='preventiva'?btn('ficha',ico('print')+'Imprimir ficha',o.id):'')+btn('anexos',ico('camera')+'Fotos',o.id)+'<div id="os'+o.id+'"></div></section>').join('')||'<section>Não há ordens com esses filtros.</section>'
 }
-
+async function ficha(id){
+ const o=orders.find(x=>x.id==id)
+ const itens=await data(db.from('clima_ordem_itens').select('*').eq('ordem_id',id).order('id'))
+ const nome=role==='empresa'?perfil.prestadora:role==='gestor'?empresa(o.empresa_id):'________________________'
+ imprimir('Ficha de manutenção preventiva · OS '+id,'<p>Secretaria Municipal de Saúde · Mogi das Cruzes</p><h2>'+esc(o.unidade_nome)+'</h2><p>'+esc(local(o.unidade_id).endereco||'Endereço não cadastrado')+'</p><p>Empresa · '+esc(nome)+'　 Competência · '+fmtMes(o.competencia)+'</p><p>Visita ____ / ____ / ______　 Entrada ____:____　 Saída ____:____</p><div class="visita">'+tabela2(['Patrimônio','Sala / ambiente','Marca e especificação','Serviços executados / impedimentos'],itens.map(({equipamento_snapshot:q})=>[q.patrimonio,q.ambiente,[q.marca,q.modelo,q.tipo,q.capacidade_btu&&!/BTU/i.test(q.tipo||'')?q.capacidade_btu+' BTU/h':''].filter(Boolean).join(' · '),'']))+'</div><div class="assina">Observações _________________________________________________________<br><br>____________________________________________________________________<br><br><br>_______________________________　　　 _______________________________<br>Técnico da empresa　　　　　　　　　　 Responsável da unidade<br>Nome e assinatura　　　　　　　　　　 Nome e assinatura</div>')
+}
+function validarFotos(files){
+ for(const f of files)if(!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>6291456)throw Error('Verifique o formato e o limite de 6 MB de cada imagem.')
+}
+async function enviarFotos(id,files){
+ let falhas=0
+ for(const f of files)try{await data(bucket.upload(id+'/'+crypto.randomUUID()+'.'+f.type.split('/')[1],f))}catch{falhas++}
+ if(falhas)el('msg').textContent='OS #'+id+' salva. Falha em '+falhas+' foto(s). Confira a galeria e reenvie as que faltam.'
+}
+function limpar(){foco=etapa=tipo=mesOS=filter=''}
 const bucket=db.storage.from('clima-fotos')
 async function detail(id){
  const o=orders.find(x=>x.id==id),stage=role+'/'+o.status
@@ -163,16 +302,16 @@ async function detail(id){
  'gestor/aguardando_autorizacao':btn('autorizar','Liberar para empresa',id)+form('rejeitar','Rejeitar',field('nota','Motivo','','text',true),id),
  'empresa/autorizada':btn('iniciar','Iniciar execução',id),
  'empresa/em_execucao':items.every(i=>i.status!=='pendente')?btn('finalizar','Enviar à unidade',id):'Registre todos os aparelhos para finalizar.',
- 'unidade/aguardando_confirmacao':btn('confirmar','Confirmar atendimento',id),
+ 'unidade/aguardando_confirmacao':btn('confirmar','Confirmar atendimento e enviar ao gestor',id)+form('devolver','Devolver à empresa',field('nota','O que precisa ser corrigido?','','text',true),id),
  'gestor/aguardando_validacao':btn('validar','Validar e concluir',id)
  }[stage]||''
  const target=el('os'+id)
  const prev=o.tipo==='preventiva'
  const glosar=i=>prev&&role==='gestor'&&i.status==='executado'&&['aguardando_validacao','concluida'].includes(o.status)?form(i.glosa?'reverter':'glosar',i.glosa?'Reverter glosa':'Glosar aparelho','<input type="hidden" name="item" value="'+i.id+'">'+field('nota','Justificativa','','text',true),id):''
  const impresso='<p>'+esc(o.unidade_nome)+' · '+esc(o.tipo)+' · '+esc(o.competencia.slice(0,7))+' · '+label(o.status)+'</p>'+tabela2(['Patrimônio','Ambiente','Equipamento','Resultado','Serviço e técnico'],items.map(i=>[i.equipamento_snapshot.patrimonio,i.equipamento_snapshot.ambiente,desc(i.equipamento_snapshot),i.status,servico(i)]))+'<br><br><p>_________________________　　_________________________</p><p>Técnico da empresa　　　　　　 Responsável da unidade</p>'
- target.innerHTML=btn('relatorio','Relatório operacional / PDF',id)+items.map(i=>'<article>'+esc(desc(i.equipamento_snapshot))+' · '+esc(i.status)+'<p>'+servico(i)+'</p>'+glosar(i)+(stage==='empresa/em_execucao'?form('registrar','Registrar execução','<input type="hidden" name="item" value="'+i.id+'">'+field('tecnico','Técnico',i.tecnico,'text',true)+(prev?marcar(i):'')+field('nota','Serviço ou motivo do impedimento',i.diagnostico,'text',true),id):'')+'</article>').join('')+action+'<h3>Histórico</h3>'+events.map(e=>'<p>'+new Date(e.criado_em).toLocaleString('pt-BR')+' · '+label(e.evento)+' '+esc(e.detalhes.nota)+'</p>').join('')+'<h3>Fotos</h3>'+(['concluida','rejeitada'].includes(o.status)?'':form('foto','Anexar foto','<label>JPG, PNG ou WebP até 6 MB. Evite pacientes e prontuários.<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>',id))
+ target.innerHTML=mapa(o.unidade_id)+btn('relatorio','Relatório operacional / PDF',id)+items.map(i=>'<article>'+esc(desc(i.equipamento_snapshot))+' · '+esc(i.status)+'<p>'+servico(i)+'</p>'+glosar(i)+(stage==='empresa/em_execucao'?form('registrar','Registrar execução','<input type="hidden" name="item" value="'+i.id+'">'+field('tecnico','Técnico',i.tecnico,'text',true)+(prev?marcar(i):'')+field('nota','Serviço ou motivo do impedimento',i.diagnostico,'text',true),id):'')+'</article>').join('')+action+'<h3>Histórico</h3>'+events.map(e=>'<p>'+new Date(e.criado_em).toLocaleString('pt-BR')+' · '+label(e.evento)+' '+esc(e.detalhes.nota)+'</p>').join('')+'<h3 id="fotos'+id+'">Fotos da OS</h3>'+(['concluida','rejeitada'].includes(o.status)?'':form('foto','Enviar fotos',fotosInput.replace('multiple','required multiple'),id))
  target.querySelector('[data-action="relatorio"]').onclick=evt=>{evt.stopPropagation();imprimir('Relatório operacional · OS '+id,impresso)}
- const files=await data(bucket.list(String(id)))
+ const files=await data(bucket.list(String(id),{limit:1000}))
  if(files.length){
  const links=await data(bucket.createSignedUrls(files.map(f=>id+'/'+f.name),600))
  for(const l of links)if(l.signedUrl)target.insertAdjacentHTML('beforeend','<a target="_blank" rel="noopener" href="'+esc(l.signedUrl)+'"><img alt="Foto da OS" src="'+esc(l.signedUrl)+'"></a> ')
@@ -184,10 +323,47 @@ async function run(fn){
  try{await fn()}catch(e){el('msg').textContent=e.message||String(e)}
  finally{busy=false;document.body.classList.remove('busy')}
 }
-async function act(a,id,d={}){
- if(a==='sair'){await data(db.auth.signOut({scope:'local'}));el('papel').innerHTML='';linhas=[];selecao={};financeiro='';previa=[];orders=equip=units=companies=[];page='OS';filter='';return login()}
+async function act(a,id,d={},files=[]){ if(a==='primeiro'){
+ app.innerHTML='<section id="login"><h2>Primeiro acesso</h2><p>Use o e-mail autorizado pelo gestor. Após confirmar o e-mail, entre com a senha e informe o código fornecido pelo gestor.</p>'+form('cadastrar','Criar minha conta',field('email','E-mail autorizado','','email',true)+field('password','Crie uma senha','','password',true))+btn('voltar','Já tenho senha')+'</section>';return
+ }
+ if(a==='voltar')return login()
+ if(a==='cadastrar'){
+ if(d.password.length<8)throw Error('Use pelo menos oito caracteres na senha.')
+ const res=await data(db.auth.signUp({email:d.email.trim(),password:d.password,options:{emailRedirectTo:location.origin+location.pathname}}))
+ if(res.session)return refresh()
+ login();el('msg').textContent='Confira seu e-mail de confirmação. Depois volte e entre com a senha. Se já tinha conta, use a senha anterior.';return
+ }
+ if(a==='ativar'){await rpc(a,d);page='Painel';return refresh()}
+ if(a==='convidar'){
+ if(!confirm('Criar código para '+d.email+'? Um código anterior para este e-mail perderá a validade.'))return
+ const codigo=await rpc(a,d)
+ await refresh()
+ const box=document.createElement('section');box.className='tip';box.innerHTML='<h3>Primeiro acesso · '+esc(d.email)+'</h3><p>Envie em canal privado. Este código não será exibido novamente. Válido por sete dias.</p><textarea readonly></textarea>'+btn('copiar','Copiar instruções')+btn('dispensar','Fechar')
+ box.querySelector('textarea').value='Acesse '+location.origin+location.pathname+' e escolha Primeiro acesso. Use '+d.email+', confirme o e-mail, entre e informe o código '+codigo
+ box.id='convite';app.prepend(box);box.scrollIntoView();return
+ }
+ if(a==='copiar'){const t=el('convite').querySelector('textarea');t.select();await navigator.clipboard.writeText(t.value);el('msg').textContent='Instruções copiadas.';return}
+ if(a==='dispensar'){el('convite').remove();return}
+ if(a==='cancelar_convite'){if(confirm('Cancelar o código de '+usuarios[id].email+'?')){await rpc(a,{email:usuarios[id].email});await refresh()}return}
+ if(a==='suspender'&&!confirm('Suspender o acesso desta conta?'))return
+ if(a==='cobertura'&&d.empresa!=='-'&&!confirm('A empresa poderá receber OS e preventivas desta unidade ainda neste mês. Salvar vínculo?'))return
+ if(a==='gerar'&&!confirm('Liberar as preventivas faltantes do mês atual para as empresas vinculadas?'))return
+ if(a==='confirmar'&&!confirm('Confirmar o atendimento registrado e enviar ao gestor para validação final?'))return
+ if(a==='fila'){limpar();page='OS';etapa=id;return render()}
+ if(a==='ver'){limpar();page='OS';filter='#'+id;render();return detail(id)}
+ if(a==='cad'||a==='inventario'||a==='pedir'||a==='pedidoItem'){
+ limpar();const q=equip.find(q=>q.id==id);foco=a==='pedidoItem'?q.unidade_id:id;page=a==='cad'?'Unidades':a==='inventario'?'Aparelhos':'Corretiva';render()
+ if(a==='pedidoItem')app.querySelector('select[name=id]').value=id
+ return
+ }
+ if(a==='ficha')return ficha(id)
+ if(a==='anexos'){if(!el('fotos'+id))await detail(id);el('fotos'+id)?.scrollIntoView();return}
+ if(a==='foto'){validarFotos(files);await enviarFotos(id,files);await detail(id);el('fotos'+id)?.scrollIntoView();return}
+ if(a==='abrir')validarFotos(files)
+
+ if(a==='sair'){limpar();usuarios=[];await data(db.auth.signOut({scope:'local'}));el('papel').innerHTML='';linhas=[];selecao={};financeiro='';previa=[];orders=equip=units=companies=[];page='Painel';filter='';return login()}
  if(a==='login'){await data(db.auth.signInWithPassword(d));app.innerHTML='';return refresh()}
- if(a==='tab'){if(id==='Prévia LSA'&&role==='gestor')previa=await data(db.rpc('clima_previa_lsa'));page=id;filter='';return render()}
+ if(a==='tab'){limpar();if(id==='Prévia LSA'&&role==='gestor')previa=await data(db.rpc('clima_previa_lsa'));page=id;filter='';return render()}
  if(a==='refresh'){if(page==='Medição')return consultar();if(page==='Prévia LSA')previa=await data(db.rpc('clima_previa_lsa'));return refresh()}
  if(a==='editar'){el('ed'+id).innerHTML=editor(equip.find(q=>q.id==id));return}
  if(a==='historico'){
@@ -203,23 +379,20 @@ async function act(a,id,d={}){
  }
  if(a==='rateio'){await rpc('rateio',{...selecao,...d,unidade:id});await consultar();el('msg').textContent='Rateio salvo para a competência.';return}
  if(a==='imprimir')return imprimir('Prévia de medição',financeiro)
- if(a==='detalhe')return detail(id)
- if(a==='foto'){
- const f=d.foto
- if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>6291456)throw Error('Formato ou tamanho inválido')
- await data(bucket.upload(id+'/'+crypto.randomUUID()+'.'+f.type.split('/')[1],f))
- return detail(id)
- }
- if(a==='cobertura'){d.unidade=id;if(d.empresa==='-')d.empresa=''}
+ if(a==='detalhe'){await detail(id);el('os'+id).scrollIntoView();return}
+
+ if(a==='endereco')d.unidade=id; if(a==='cobertura'){d.unidade=id;if(d.empresa==='-')d.empresa=''}
  else if(id)d.id=id
  if(a==='autorizar'&&!confirm('Liberar a OS e suas fotos para a empresa vinculada?'))return
  const result=await rpc(a,d)
- if(a==='abrir'){page='OS';filter='';id=result}
+ if(a==='unidade')foco=result
+ if(a==='abrir'){limpar();page='OS';id=result;el('msg').textContent='OS #'+id+' criada e encaminhada ao gestor.';await enviarFotos(id,files)}
+ if(a==='gerar')mesOS=mesAtual()
  await refresh()
  if(a==='gerar')el('msg').textContent=result+' preventiva(s) criada(s).'
- if(page==='OS'&&id&&el('os'+id)){el('os'+id).closest('details').open=true;await detail(id)}
+ if((page==='OS'||page==='Preventivas')&&id&&el('os'+id)){await detail(id);el('os'+id).scrollIntoView()}else if(id&&(page==='OS'||page==='Preventivas'))el('msg').textContent='OS atualizada. Ela saiu do filtro atual.'
 }
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;run(()=>act(f.dataset.action,f.dataset.id,Object.fromEntries(new FormData(f))))})
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,fd=new FormData(f),files=fd.getAll('fotos').filter(x=>x.name);fd.delete('fotos');run(()=>act(f.dataset.action,f.dataset.id,Object.fromEntries(fd),files))})
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b)run(()=>act(b.dataset.action,b.dataset.id))})
 run(refresh)
 </script></body></html>
