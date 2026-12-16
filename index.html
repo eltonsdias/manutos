@@ -55,9 +55,31 @@ function editor(q={}){
  return form('equipamento','Salvar aparelho',(q.id?'':select('unidade','Unidade',units))+field('nota','Ambiente',q.ambiente,'text',true)+
  field('patrimonio','Patrimônio',q.patrimonio)+field('marca','Marca',q.marca)+field('modelo','Modelo',q.modelo)+field('serie','Número de série',q.serie)+field('btu','BTU/h',q.capacidade_btu,'number')+field('tipo','Tipo',q.tipo)+select('situacao','Situação',choices('ativo inoperante desativado'),q.situacao)+select('coberto','Incluir na preventiva',[{id:'true',nome:'Sim'},{id:'false',nome:'Não'}],String(q.coberto??true)),q.id)
 }
+let previa=[]
+function medicao(){
+ const fontes=['Municipal · Atenção primária','Estadual · Atenção primária','Municipal · Média complexidade','Federal · Sem unidades atribuídas','Federal · Vigilância sanitária','Federal · Vigilância epidemiológica','Federal · Sem unidades atribuídas']
+ const moeda=n=>(n*4680/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+ const ok=r=>r.prev&&!r.man
+ const valor=rs=>moeda(rs.filter(ok).length)
+ const linha=rs=>'<td>'+rs.length+'</td><td>'+rs.filter(ok).length+'</td><td>'+rs.filter(r=>!ok(r)).length+'</td><td>'+valor(rs)+'</td>'
+ const tabela=(col,body)=>'<div style="overflow:auto"><table style="width:100%;text-align:left;border-spacing:12px;white-space:nowrap"><thead><tr><th>'+col+'</th><th>Base</th><th>Elegíveis</th><th>Excluídos</th><th>Prévia</th></tr></thead><tbody>'+body+'</tbody></table></div>'
+ app.innerHTML+='<h2>LSA · Dezembro de 2026</h2><p>Contrato 33/2026 · OS 1312/2026 · Posição de 16/12/2026</p><section><strong>'+valor(previa)+'</strong><p>Prévia de conferência a R$ 46,80 por aparelho. A leitura das planilhas é fixa. Novas OS não alteram esta posição.</p><p>'+previa.filter(r=>!r.prev).length+' sem preventiva informada · '+previa.filter(r=>r.man).length+' em manutenção · '+previa.filter(r=>!r.prev&&r.man).length+' nas duas condições, descontados uma única vez.</p></section><h2>Rateio sugerido</h2><p>O cadastro por unidade diverge do Excel. Confira os empenhos antes do fechamento. Nenhum pagamento foi registrado.</p>'+
+ tabela('Empenho e recurso',fontes.map((f,i)=>'<tr><td>'+ (6203+i)+'/2026 · '+f+'</td>'+linha(previa.filter(r=>r.ne===6203+i))+'</tr>').join('')+'<tr><th>Total</th>'+linha(previa)+'</tr>')+
+ '<h2>Conferência por unidade</h2><input id="buscaLSA" placeholder="Filtrar por unidade, patrimônio, ambiente ou empenho"><div id="itensLSA"></div>'
+ const listar=()=>{
+ const busca=el('buscaLSA').value.toLowerCase().trim()
+ el('itensLSA').innerHTML=[...new Set(previa.map(r=>r.u))].map(u=>{
+ const rs=previa.filter(r=>r.u===u&&[u,r.a,r.p,r.ne].join(' ').toLowerCase().includes(busca))
+ if(!rs.length)return ''
+ return '<details><summary>'+esc(u)+' · '+rs.filter(ok).length+' de '+rs.length+' · <b>'+valor(rs)+'</b></summary>'+rs.map(r=>'<p>'+esc(r.p+' · '+r.a+' · '+r.ne+'/2026')+' · '+(ok(r)?'Elegível':[!r.prev?'Sem preventiva':'',r.man?'Em manutenção':''].filter(Boolean).join(' e '))+'</p>').join('')+'</details>'
+ }).join('')||'<p>Nenhum registro encontrado.</p>'
+ }
+ el('buscaLSA').oninput=listar;listar()
+}
 function render(){
- const tabs=['OS',...(role==='empresa'?[]:['Corretiva']),...(role==='gestor'?['Aparelhos','Unidades']:[])]
+ const tabs=['OS',...(role==='empresa'?[]:['Corretiva']),...(role==='gestor'?['Aparelhos','Unidades','Medição']:[])]
  app.innerHTML='<nav>'+tabs.map(t=>btn('tab',t,t).replace('<button','<button class="'+(page===t?'on':'')+'"')).join('')+btn('refresh','↻ Atualizar')+'</nav>'
+ if(page==='Medição'&&role==='gestor')return medicao()
  if(page==='Unidades'){
  app.innerHTML+='<h2>Unidades e contratos</h2><section>'+form('unidade','Adicionar unidade',field('nota','Unidade','','text',true))+form('empresa','Adicionar empresa',field('nota','Empresa de manutenção','','text',true))+'</section>'+units.map(u=>'<section><b>'+esc(u.nome)+'</b> · ID '+u.id+form('cobertura','Salvar vínculo',select('empresa','Empresa responsável',[{id:'-',nome:'Sem cobertura'},...companies],u.empresa),u.id)+'</section>').join('')+btn('gerar','Gerar preventivas faltantes deste mês');return
  }
@@ -106,10 +128,10 @@ async function run(fn){
  finally{busy=false;document.body.classList.remove('busy')}
 }
 async function act(a,id,d={}){
- if(a==='sair'){await data(db.auth.signOut({scope:'local'}));orders=equip=units=companies=[];page='OS';filter='';return login()}
+ if(a==='sair'){await data(db.auth.signOut({scope:'local'}));previa=[];orders=equip=units=companies=[];page='OS';filter='';return login()}
  if(a==='login'){await data(db.auth.signInWithPassword(d));app.innerHTML='';return refresh()}
- if(a==='tab'){page=id;filter='';return render()}
- if(a==='refresh')return refresh()
+ if(a==='tab'){if(id==='Medição'&&role==='gestor')previa=await data(db.rpc('clima_previa_lsa'));page=id;filter='';return render()}
+ if(a==='refresh'){if(page==='Medição')previa=await data(db.rpc('clima_previa_lsa'));return refresh()}
  if(a==='detalhe')return detail(id)
  if(a==='foto'){
  const f=d.foto
