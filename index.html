@@ -59,7 +59,9 @@ progress{height:10px;width:100%;border:0;border-radius:12px;overflow:hidden;back
 @media(max-width:1050px){.tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
 @media(max-width:760px){header{position:static;width:100%;padding:14px 12px 8px}header nav{display:flex;overflow:auto;flex-wrap:nowrap;margin:10px 0 0}header button{white-space:nowrap;padding:9px}header nav small,header span,.avatar{display:none}#who{display:flex;align-items:center;justify-content:space-between;padding:0 8px;border:0}main,#msg{margin:0}main{padding:18px 12px}.tile{padding:12px}.tile i{display:none}.tiles{gap:8px}.tile strong{font-size:25px}.cols section,section,details{padding:14px}.row{gap:4px}form{grid-template-columns:1fr}}
 }
-@media print{@page{size:A4;margin:13mm}#papel table{width:100%;table-layout:fixed}#papel td,#papel th{border:1px solid #777;overflow-wrap:anywhere;font:9pt Arial}#papel .visita td{height:16mm}#papel .visita th:last-child{width:36%}#papel .assina{break-inside:avoid;margin-top:12mm}thead{display:table-header-group}}</style></head><body class="auth">
+@media print{@page{size:A4;margin:13mm}#papel table{width:100%;table-layout:fixed}#papel td,#papel th{border:1px solid #777;overflow-wrap:anywhere;font:9pt Arial}#papel .visita td{height:16mm}#papel .visita th:last-child{width:36%}#papel .assina{break-inside:avoid;margin-top:12mm}thead{display:table-header-group}}@media screen{#locaisLote{overflow:auto;max-height:330px}.linhaLote{display:flex;gap:12px;align-items:center;padding:8px;border-bottom:1px solid #e4ebf1}.linhaLote input{width:18px;height:18px;margin:0;accent-color:#135bc1}.linhaLote span{flex:1}#amostra:not(:empty){max-height:680px;overflow:auto;background:#e8edf3;padding:12px;margin-top:16px}.folha{width:740px;max-width:none;margin:10px auto;background:white;padding:26px}.folha td{height:52px;border:1px solid #aabbcc}.folha .assina{margin-top:22px}.folha table{table-layout:fixed}.folha th:last-child{width:36%}.folha td,.folha th{overflow-wrap:anywhere}}
+@media print{.folha+.folha{break-before:page}.folha{font-family:Arial,sans-serif}.folha p{margin:2mm 0}.folha h2{margin:3mm 0}.folha table{margin:3mm 0}.folha .visita td{height:15mm}.folha .assina{margin-top:6mm}.folha th:first-child{width:16%}}
+</style></head><body class="auth">
 <header><strong><i class="fa-solid fa-snowflake"></i> ManutOS <b>2.0</b></strong><span>Gestão de Climatização</span><nav id="menu"></nav><div id="who"></div></header>
 <div id="msg" role="status"></div><div id="papel"></div><main id="app"></main>
 <script>
@@ -237,7 +239,7 @@ function cadastros(){
  filtrar('bu','cu');if(foco)el('u'+foco)?.scrollIntoView({block:'start'});return
  }
  if(page==='Empresas'){
- app.innerHTML+='<details><summary>＋ Cadastrar empresa</summary>'+form('empresa','Salvar empresa',field('nota','Razão social','','text',true))+'</details>'+companies.map(e=>'<section><h3>'+esc(e.nome)+'</h3><p>'+units.filter(u=>u.empresa===e.id).length+' unidades vinculadas</p>'+usuarios.filter(a=>a.empresa===e.id).map(usuarioLinha).join('')+acessoForm(null,e.id)+'</section>').join('')+'<h2>Vínculos por unidade</h2><p>Ao vincular, a rotina diária poderá gerar a preventiva do mês e liberá-la à empresa.</p>'+units.map(u=>'<details><summary>'+esc(u.nome)+' · '+esc(empresa(u.empresa))+'</summary>'+vinculo(u)+'</details>').join('');return
+ app.innerHTML+=painelLote()+'<details><summary>＋ Cadastrar empresa</summary>'+form('empresa','Salvar empresa',field('nota','Razão social','','text',true))+'</details>'+companies.map(e=>'<section><h3>'+esc(e.nome)+'</h3><p>'+units.filter(u=>u.empresa===e.id).length+' unidades vinculadas</p>'+usuarios.filter(a=>a.empresa===e.id).map(usuarioLinha).join('')+acessoForm(null,e.id)+'</section>').join('')+'<h2>Vínculos por unidade</h2><p>Ao vincular, a rotina diária poderá gerar a preventiva do mês e liberá-la à empresa.</p>'+units.map(u=>'<details><summary>'+esc(u.nome)+' · '+esc(empresa(u.empresa))+'</summary>'+vinculo(u)+'</details>').join('');if(el('locaisLote')){contarLote();el('locaisLote').onchange=()=>contarLote()}return
  }
  if(page==='Acessos'){
  app.innerHTML+='<section><h3>Novo acesso de unidade</h3><p>Escolha a unidade e informe o e-mail. Entregue o código em canal privado. No primeiro acesso, o usuário cria a senha e confirma o e-mail. Só verá os aparelhos e as OS da unidade vinculada.</p>'+acessoForm()+go('Unidades','Cadastrar unidade')+go('Empresas','Criar acesso de empresa')+'</section><section><h3>Contas e convites</h3>'+usuarios.map(usuarioLinha).join('')+'</section>';return
@@ -267,9 +269,10 @@ function render(){
  }
  if(page==='Preventivas'){
  tipo='preventiva'
- app.innerHTML+='<section class="tip"><h3>'+ (role==='empresa'?'Prepare a visita':role==='unidade'?'Confira o atendimento':'Programação mensal')+'</h3><p>'+(role==='empresa'?'Imprima a ficha antes da visita. Depois, registre o resultado por aparelho, anexe fotos e envie para a unidade.':role==='unidade'?'Abra a OS para conferir os serviços e as fotos. Confirme a visita ou devolva para correção.':'Cada unidade com aparelhos cobertos e prestadora vinculada recebe uma OS mensal. A emissão manual libera as ordens faltantes do mês atual.')+'</p>'+(role==='gestor'?go('Empresas','Gerenciar vínculos')+btn('gerar','Gerar preventivas de '+fmtMes(mesAtual())):'')+'</section>'
+ app.innerHTML+=painelFicha()+'<section class="tip"><h3>'+ (role==='empresa'?'Prepare a visita':role==='unidade'?'Confira o atendimento':'Programação mensal')+'</h3><p>'+(role==='empresa'?'Imprima a ficha antes da visita. Depois, registre o resultado por aparelho, anexe fotos e envie para a unidade.':role==='unidade'?'Abra a OS para conferir os serviços e as fotos. Confirme a visita ou devolva para correção.':'Cada unidade com aparelhos cobertos e prestadora vinculada recebe uma OS mensal. A emissão manual libera as ordens faltantes do mês atual.')+'</p>'+(role==='gestor'?go('Empresas','Gerenciar vínculos')+btn('gerar','Gerar preventivas de '+fmtMes(mesAtual())):'')+'</section>'
  }
  app.innerHTML+='<div class="tabline"><label>Pesquisa<input id="search" placeholder="Nº, unidade ou descrição" value="'+esc(filter)+'"></label>'+select('status','Situação',[{id:'',nome:'Todas'},...Object.entries(est).map(([id,nome])=>({id,nome}))],etapa)+(page==='OS'?select('tipo','Tipo',[{id:'',nome:'Todos'},...choices('preventiva corretiva')],tipo):'')+field('mes','Competência',mesOS,'month')+'</div><div id="list"></div>'
+ if(page==='Preventivas'){atualizarFichas();campoFicha('origemFicha').onchange=atualizarFichas;campoFicha('mesFicha').onchange=atualizarFichas}
  el('search').oninput=e=>{filter=e.target.value;listOrders()}
  app.querySelector('[name=status]').onchange=e=>{etapa=e.target.value;listOrders()}
  if(page==='OS')app.querySelector('[name=tipo]').onchange=e=>{tipo=e.target.value;listOrders()}
@@ -279,11 +282,86 @@ function render(){
 function listOrders(){
  el('list').innerHTML=orders.filter(o=>(!etapa||etapa===o.status)&&(!tipo||tipo===o.tipo)&&o.competencia.startsWith(mesOS)&&('#'+o.id+' '+o.unidade_nome+' '+o.descricao).toLowerCase().includes(filter.trim().toLowerCase())).map(o=>'<section><div class="spread"><div><small>OS #'+o.id+' · '+o.tipo+' · '+fmtMes(o.competencia)+'</small><h3>'+esc(o.unidade_nome)+'</h3></div>'+statusOS(o)+'</div><p>'+esc(o.descricao||'Visita preventiva mensal')+'</p>'+btn('detalhe',o.status==='aguardando_confirmacao'&&role==='unidade'?'Conferir e validar':'Abrir OS',o.id)+(o.tipo==='preventiva'?btn('ficha',ico('print')+'Imprimir ficha',o.id):'')+btn('anexos',ico('camera')+'Fotos',o.id)+'<div id="os'+o.id+'"></div></section>').join('')||'<section>Não há ordens com esses filtros.</section>'
 }
-async function ficha(id){
- const o=orders.find(x=>x.id==id)
- const itens=await data(db.from('clima_ordem_itens').select('*').eq('ordem_id',id).order('id'))
- const nome=role==='empresa'?perfil.prestadora:role==='gestor'?empresa(o.empresa_id):'________________________'
- imprimir('Ficha de manutenção preventiva · OS '+id,'<p>Secretaria Municipal de Saúde · Mogi das Cruzes</p><h2>'+esc(o.unidade_nome)+'</h2><p>'+esc(local(o.unidade_id).endereco||'Endereço não cadastrado')+'</p><p>Empresa · '+esc(nome)+'　 Competência · '+fmtMes(o.competencia)+'</p><p>Visita ____ / ____ / ______　 Entrada ____:____　 Saída ____:____</p><div class="visita">'+tabela2(['Patrimônio','Sala / ambiente','Marca e especificação','Serviços executados / impedimentos'],itens.map(({equipamento_snapshot:q})=>[q.patrimonio,q.ambiente,[q.marca,q.modelo,q.tipo,q.capacidade_btu&&!/BTU/i.test(q.tipo||'')?q.capacidade_btu+' BTU/h':''].filter(Boolean).join(' · '),'']))+'</div><div class="assina">Observações _________________________________________________________<br><br>____________________________________________________________________<br><br><br>_______________________________　　　 _______________________________<br>Técnico da empresa　　　　　　　　　　 Responsável da unidade<br>Nome e assinatura　　　　　　　　　　 Nome e assinatura</div>')
+const cobertos=id=>porUnidade(id).filter(q=>q.coberto)
+function painelLote(){
+ if(!companies.length)return ''
+ const livres=units.filter(u=>!u.empresa)
+ if(!livres.length)return '<section>Todas as unidades já têm prestadora.</section>'
+ return '<section class="tip"><h3>'+ico('building')+'Vincular empresa em lote</h3>'+select('prestadoraLote','Prestadora',companies)+
+ '<p>Os vínculos existentes serão preservados. Ao confirmar, a rotina diária poderá emitir e liberar as preventivas do mês atual.</p>'+
+ '<div class="row">'+btn('marcar','Com aparelhos cobertos','cobertos')+btn('marcar','Todas sem vínculo','todas')+btn('marcar','Limpar seleção','nenhuma')+'</div>'+
+ '<details><summary>Revisar unidades e ajustar seleção</summary><div id="locaisLote">'+livres.map(u=>{
+ const n=cobertos(u.id).length
+ return '<label class="linhaLote"><input type="checkbox" value="'+u.id+'" '+(n?'checked':'')+'><span>'+esc(u.nome)+'</span><small>'+n+' aparelhos</small></label>'
+ }).join('')+'</div></details><div class="spread"><strong id="totalLote"></strong>'+btn('vincularLote','Vincular selecionadas').replace('<button','<button class="primary"')+'</div></section>'
+}
+function contarLote(modo){
+ const ids=[]
+ let total=0
+ for(const c of el('locaisLote').querySelectorAll('input')){
+ const n=cobertos(c.value).length
+ if(modo)c.checked=modo==='todas'||(modo==='cobertos'&&n>0)
+ if(c.checked){ids.push(Number(c.value));total+=n}
+ }
+ el('totalLote').textContent=ids.length+' unidades · '+total+' aparelhos'
+ return ids
+}
+async function confirmarLote(){
+ const locais=contarLote(),prestadora=app.querySelector('[name=prestadoraLote]').value
+ if(!locais.length)throw Error('Selecione ao menos uma unidade.')
+ if(!confirm('Vincular '+empresa(prestadora)+'?\n'+el('totalLote').textContent+'\nA rotina diária poderá emitir as preventivas de '+fmtMes(mesAtual())+'. Vínculos ativos serão mantidos.'))return
+ const n=await data(db.rpc('clima_vincular_lote',{prestadora,locais}))
+ await refresh()
+ el('msg').textContent=n+' unidades vinculadas. Para emitir agora, acesse Manutenção preventiva.'
+}
+function painelFicha(){
+ return '<section><h3>'+ico('print')+'Imprimir ficha preventiva</h3><p>Confira antes de imprimir ou salvar em PDF. A impressão não gera OS.</p><div class="tabline">'+
+ select('origemFicha','Origem',[{id:'os',nome:'Ordens emitidas'},...(role==='empresa'?[]:[{id:'cadastro',nome:'Aparelhos cadastrados'}]),{id:'branco',nome:'Formulário em branco'}],role==='empresa'||orders.some(o=>o.tipo==='preventiva'&&o.competencia.startsWith(mesAtual()))?'os':'cadastro')+
+ field('mesFicha','Competência',mesAtual(),'month')+'<div id="alvoFicha"></div></div><div class="spread"><span id="infoFicha"></span>'+btn('preverFicha','Visualizar ficha')+btn('imprimirFichas',ico('print')+'Imprimir / PDF').replace('<button','<button class="primary"')+'</div><div id="amostra"></div></section>'
+}
+const campoFicha=n=>app.querySelector('[name='+n+']')
+function fichasDisponiveis(){
+ const origem=campoFicha('origemFicha').value,mes=campoFicha('mesFicha').value
+ if(!mes)return []
+ if(origem==='branco')return [{id:'modelo',nome:'Modelo para preenchimento manual',mes}]
+ if(origem==='os')return orders.filter(o=>o.tipo==='preventiva'&&o.competencia.startsWith(mes)&&!['cancelada','rejeitada'].includes(o.status)).map(o=>({id:o.id,nome:o.unidade_nome+' · OS '+o.id,o,mes}))
+ return units.filter(u=>cobertos(u.id).length).map(u=>({id:u.id,nome:u.nome,u,mes}))
+}
+function atualizarFichas(){
+ const lista=fichasDisponiveis()
+ el('amostra').innerHTML=''
+ el('alvoFicha').innerHTML=lista.length?select('alvo','Unidade',lista.length>1?[{id:'todas',nome:'Todas as unidades ('+lista.length+')'},...lista]:lista,lista[0].id):''
+ el('infoFicha').textContent=lista.length?lista.length+' ficha(s) disponíveis':'Sem fichas nesta competência. '+(role==='empresa'?'Escolha o formulário em branco ou outra competência.':'Use Aparelhos cadastrados ou Formulário em branco.')
+ if(lista.length)campoFicha('alvo').onchange=()=>{el('amostra').innerHTML=''}
+}
+function montarFicha(o,itens){
+ const nome=role==='empresa'?perfil.prestadora:role==='gestor'&&o.empresa_id?empresa(o.empresa_id):'________________________________'
+ const linhas=itens.map(q=>[q.patrimonio,q.ambiente,[q.marca,q.modelo,q.tipo,q.capacidade_btu&&!/BTU/i.test(q.tipo||'')?q.capacidade_btu+' BTU/h':''].filter(Boolean).join(' · '),''])
+ const partes=[]
+ for(let i=0;i<linhas.length;i+=8){
+ const pagina=linhas.slice(i,i+8)
+ partes.push('<div class="folha"><b>Secretaria Municipal de Saúde · Mogi das Cruzes</b><h2>Manutenção preventiva · '+fmtMes(o.competencia)+'</h2><p>'+(o.id?'OS #'+o.id:'Modelo sem OS')+'　|　Folha '+(i/8+1)+' de '+Math.ceil(linhas.length/8)+'</p><p><b>Unidade</b>　'+esc(o.unidade_nome||'_____________________________________________________')+'<br><b>Endereço</b>　'+esc(local(o.unidade_id).endereco||'_____________________________________________________')+'<br><b>Empresa</b>　'+esc(nome)+'</p><p>Visita ____ / ____ / ______　 Entrada ____:____　 Saída ____:____</p><div class="visita">'+tabela2(['Patrimônio','Sala / ambiente','Marca e especificação','Serviços executados / impedimentos'],pagina)+'</div><div class="assina">Observações _________________________________________________________<br><br>____________________________________________________________________<br><br><br>_______________________________　　　 _______________________________<br>Técnico da empresa　　　　　　　　　　 Responsável da unidade<br>Nome e assinatura　　　　　　　　　　 Nome e assinatura</div></div>')
+ }
+ return partes.join('')
+}
+async function fichaEmitida(o){
+ const itens=await data(db.from('clima_ordem_itens').select('equipamento_snapshot').eq('ordem_id',o.id).order('id'))
+ if(!itens.length)throw Error('OS sem itens disponíveis.')
+ return montarFicha(o,itens.map(i=>i.equipamento_snapshot))
+}
+function imprimirFolhas(html){el('papel').innerHTML=html;window.print()}
+async function ficha(id){imprimirFolhas(await fichaEmitida(orders.find(o=>o.id==id)))}
+async function emitirFichas(prever){
+ const alvo=campoFicha('alvo')?.value
+ const lista=fichasDisponiveis().filter(l=>alvo==='todas'||l.id==alvo)
+ if(!lista.length)throw Error('Escolha uma origem com fichas disponíveis.')
+ const html=[]
+ for(const {o,u,mes} of lista){
+ if(o)html.push(await fichaEmitida(o))
+ else html.push(montarFicha({unidade_id:u?.id,unidade_nome:u?.nome,empresa_id:u?.empresa,competencia:mes},u?cobertos(u.id).sort((a,b)=>a.ambiente.localeCompare(b.ambiente,'pt-BR')):Array(8).fill({})))
+ }
+ if(prever){el('amostra').innerHTML=html.join('');el('amostra').scrollIntoView({block:'start'})}
+ else imprimirFolhas(html.join(''))
 }
 function validarFotos(files){
  for(const f of files)if(!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>6291456)throw Error('Verifique o formato e o limite de 6 MB de cada imagem.')
@@ -356,6 +434,9 @@ async function act(a,id,d={},files=[]){ if(a==='primeiro'){
  if(a==='pedidoItem')app.querySelector('select[name=id]').value=id
  return
  }
+ if(a==='marcar')return contarLote(id)
+ if(a==='vincularLote')return confirmarLote()
+ if(a==='preverFicha'||a==='imprimirFichas')return emitirFichas(a==='preverFicha')
  if(a==='ficha')return ficha(id)
  if(a==='anexos'){if(!el('fotos'+id))await detail(id);el('fotos'+id)?.scrollIntoView();return}
  if(a==='foto'){validarFotos(files);await enviarFotos(id,files);await detail(id);el('fotos'+id)?.scrollIntoView();return}
