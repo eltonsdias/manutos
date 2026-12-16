@@ -137,12 +137,13 @@ function imprimir(titulo,conteudo){
 }
 let relatorio='',financeiro='',selecao={},linhas=[]
 function motivo(r){
- if(r.execucao==='impedido')return 'Impedido'
- if(r.execucao!=='executado')return 'Pendente'
- if(r.glosa)return 'Glosa · '+r.glosa
- if(r.corretiva)return 'Corretiva aberta'
- if(r.status!=='concluida')return 'Sem validação'
- return ''
+ const causas=[]
+ if(r.corretiva)causas.push('Faturamento suspenso · corretiva '+(r.os_bloqueio||[]).map(id=>'#'+id).join(', ')+' sem validação do gestor na competência')
+ if(r.execucao==='impedido')causas.push('Impedido')
+ else if(r.execucao!=='executado')causas.push('Preventiva pendente')
+ else if(r.status!=='concluida')causas.push('Preventiva sem validação')
+ if(r.glosa)causas.push('Glosa · '+r.glosa)
+ return causas.join(' / ')
 }
 const reais=c=>(c/100).toLocaleString('pt-BR',{currency:'BRL',style:'currency'})
 const tabela2=(tit,rows)=>'<div style="overflow:auto"><table><thead><tr>'+tit.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -161,7 +162,7 @@ function painel(){
  }
  const resumo=Array.from(grupos,([k,a])=>{const n=a.filter(r=>!motivo(r)).length;return [k,a.length,n,a.length-n,reais(n*c)]})
  const sem=aptas.filter(r=>!r.empenho).length
- const cab='<p>'+esc(empresa.nome)+' · '+mes+' · '+reais(c)+' por aparelho</p><h2>'+reais(aptas.length*c)+' · '+aptas.length+' de '+linhas.length+' elegíveis</h2><p>'+sem+' elegíveis sem empenho. Prévia sujeita à conferência da fiscalização. Corretivas autorizadas sem execução até o fim da competência excluem o aparelho uma única vez.</p>'+tabela2(['Empenho e recurso','Itens','Elegíveis','Excluídos','Prévia'],resumo)
+ const cab='<p>'+esc(empresa.nome)+' · '+mes+' · '+reais(c)+' por aparelho</p><h2>'+reais(aptas.length*c)+' · '+aptas.length+' de '+linhas.length+' elegíveis</h2><p>'+sem+' elegíveis sem empenho. Prévia sujeita à conferência da fiscalização. A liberação da corretiva suspende o faturamento. Se o gestor validar todas as corretivas até o fim do mês, o aparelho volta a contar integralmente, desde que a preventiva esteja aprovada e sem glosa.</p>'+tabela2(['Empenho e recurso','Itens','Elegíveis','Excluídos','Prévia'],resumo)
  financeiro=cab+tabela2(['OS','Unidade','Patrimônio','Sala','Resultado','Empenho','Valor'],linhas.map(r=>[r.os,r.nome,r.pat,r.amb,motivo(r)||'Elegível',r.empenho||'Pendente',reais(motivo(r)?0:c)]))
  app.innerHTML+='<section>'+cab+btn('imprimir','Imprimir prévia / PDF')+'</section><h2>Conferência e rateio por unidade</h2>'+Array.from(locais,([id,rs])=>{
  const r=rs[0],n=rs.filter(x=>!motivo(x)).length
@@ -464,7 +465,8 @@ async function act(a,id,d={},files=[]){ if(a==='primeiro'){
 
  if(a==='endereco')d.unidade=id; if(a==='cobertura'){d.unidade=id;if(d.empresa==='-')d.empresa=''}
  else if(id)d.id=id
- if(a==='autorizar'&&!confirm('Liberar a OS e suas fotos para a empresa vinculada?'))return
+ if(a==='autorizar'&&!confirm('Liberar a OS e as fotos para a empresa? O aparelho ficará fora do faturamento até a validação final do gestor.'))return
+ if(a==='validar'&&orders.some(o=>o.id==id&&o.tipo==='corretiva')&&!confirm('Validar a manutenção corretiva? O bloqueio desta OS será retirado na competência atual. Outras corretivas pendentes continuam bloqueando o aparelho.'))return
  const result=await rpc(a,d)
  if(a==='unidade')foco=result
  if(a==='abrir'){limpar();page='OS';id=result;el('msg').textContent='OS #'+id+' criada e encaminhada ao gestor.';await enviarFotos(id,files)}
