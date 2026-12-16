@@ -61,9 +61,19 @@ progress{height:10px;width:100%;border:0;border-radius:12px;overflow:hidden;back
 }
 @media print{@page{size:A4;margin:13mm}#papel table{width:100%;table-layout:fixed}#papel td,#papel th{border:1px solid #777;overflow-wrap:anywhere;font:9pt Arial}#papel .visita td{height:16mm}#papel .visita th:last-child{width:36%}#papel .assina{break-inside:avoid;margin-top:12mm}thead{display:table-header-group}}@media screen{#locaisLote{overflow:auto;max-height:330px}.linhaLote{display:flex;gap:12px;align-items:center;padding:8px;border-bottom:1px solid #e4ebf1}.linhaLote input{width:18px;height:18px;margin:0;accent-color:#135bc1}.linhaLote span{flex:1}#amostra:not(:empty){max-height:680px;overflow:auto;background:#e8edf3;padding:12px;margin-top:16px}.folha{width:740px;max-width:none;margin:10px auto;background:white;padding:26px}.folha td{height:52px;border:1px solid #aabbcc}.folha .assina{margin-top:22px}.folha table{table-layout:fixed}.folha th:last-child{width:36%}.folha td,.folha th{overflow-wrap:anywhere}}
 @media print{.folha+.folha{break-before:page}.folha{font-family:Arial,sans-serif}.folha p{margin:2mm 0}.folha h2{margin:3mm 0}.folha table{margin:3mm 0}.folha .visita td{height:15mm}.folha .assina{margin-top:6mm}.folha th:first-child{width:16%}}
+.sisMogi{display:block;object-fit:contain;width:100%;height:auto;border-radius:0;background:white}
+.institucional{background:white;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(18px,3vw,52px);border-bottom:1px solid #dbe4ed;margin-left:238px}
+.institucional .sisMogi{max-width:415px;min-width:0}.credito{font:500 12px/1.5 'Plus Jakarta Sans',Arial,sans-serif;color:#48637c;text-align:center}
+body.auth .institucional{margin:0;justify-content:center;flex-direction:column;padding:6px 12px 12px;gap:2px}
+body.auth .sisMogi{max-width:540px}body.auth #login{margin:2vh auto}
+@media screen and (max-width:920px){.institucional{flex-direction:column;gap:0;padding:4px 12px 8px}.institucional .sisMogi{max-width:355px}.credito{font-size:11px}}
+@media screen and (max-width:760px){.institucional{margin:0}}
+.folha .sisMogi,#papel .sisMogi{width:92%;max-width:156mm;margin:0 auto 3mm}
+.folha .credito,#papel .credito{margin:4mm 0 0;border-top:1px solid #bfcad5;padding-top:2mm;font:8pt Arial,sans-serif;color:#516879;break-before:avoid}
+@media print{#papel .folha .visita td{height:14mm}#papel .folha .assina{margin-top:4mm}#papel .sisMogi{break-after:avoid}#papel h2{break-after:avoid}}
 </style></head><body class="auth">
 <header><strong><i class="fa-solid fa-snowflake"></i> ManutOS <b>2.0</b></strong><span>Gestão de Climatização</span><nav id="menu"></nav><div id="who"></div></header>
-<div id="msg" role="status"></div><div id="papel"></div><main id="app"></main>
+<div class="institucional"><img class="sisMogi" src="assets/sis-mogi.png" width="1611" height="306" alt="SIS Mogi · Sistema Integrado de Saúde · Prefeitura de Mogi das Cruzes"><div class="credito">ManutOS · Desenvolvido por Elton Dias</div></div><div id="msg" role="status"></div><div id="papel"></div><main id="app"></main>
 <script>
 const db=supabase.createClient('https://whrvsexngphgucpnibus.supabase.co','sb_publishable_HMw5Zod77Ym_PC1fbowfPA_7By4N_mS',{auth:{storageKey:'manutos-clima-v2'}})
 const el=id=>document.getElementById(id), app=el('app')
@@ -131,9 +141,15 @@ function marcar(i){
 function servico(i){
  return esc([i.tecnico,i.diagnostico,...Object.keys(checks).filter(k=>i.checklist?.[k]).map(k=>checks[k]),i.glosa&&'Glosa · '+i.glosa].filter(Boolean).join(' · '))
 }
-function imprimir(titulo,conteudo){
- el('papel').innerHTML='<h2>ManutOS · '+esc(titulo)+'</h2>'+conteudo
+const faixaSIS='<img class="sisMogi" src="assets/sis-mogi.png" width="1611" height="306" alt="SIS Mogi · Sistema Integrado de Saúde · Prefeitura de Mogi das Cruzes">',creditoSIS='<div class="credito">ManutOS · Desenvolvido por Elton Dias</div>'
+async function imprimirDocumento(){
+ const logo=el('papel').querySelector('img.sisMogi')
+ if(logo)try{await logo.decode()}catch{el('msg').textContent='A faixa do SIS Mogi não carregou. Atualize a página para imprimir.';return}
  window.print()
+}
+function imprimir(titulo,conteudo){
+ el('papel').innerHTML=faixaSIS+'<h2>ManutOS · '+esc(titulo)+'</h2>'+conteudo+creditoSIS
+ return imprimirDocumento()
 }
 let relatorio='',financeiro='',selecao={},linhas=[]
 function motivo(r){
@@ -341,7 +357,7 @@ function montarFicha(o,itens){
  const partes=[]
  for(let i=0;i<linhas.length;i+=8){
  const pagina=linhas.slice(i,i+8)
- partes.push('<div class="folha"><b>Secretaria Municipal de Saúde · Mogi das Cruzes</b><h2>Manutenção preventiva · '+fmtMes(o.competencia)+'</h2><p>'+(o.id?'OS #'+o.id:'Modelo sem OS')+'　|　Folha '+(i/8+1)+' de '+Math.ceil(linhas.length/8)+'</p><p><b>Unidade</b>　'+esc(o.unidade_nome||'_____________________________________________________')+'<br><b>Endereço</b>　'+esc(local(o.unidade_id).endereco||'_____________________________________________________')+'<br><b>Empresa</b>　'+esc(nome)+'</p><p>Visita ____ / ____ / ______　 Entrada ____:____　 Saída ____:____</p><div class="visita">'+tabela2(['Patrimônio','Sala / ambiente','Marca e especificação','Serviços executados / impedimentos'],pagina)+'</div><div class="assina">Observações _________________________________________________________<br><br>____________________________________________________________________<br><br><br>_______________________________　　　 _______________________________<br>Técnico da empresa　　　　　　　　　　 Responsável da unidade<br>Nome e assinatura　　　　　　　　　　 Nome e assinatura</div></div>')
+ partes.push('<div class="folha">'+faixaSIS+'<h2>Manutenção preventiva · '+fmtMes(o.competencia)+'</h2><p>'+(o.id?'OS #'+o.id:'Modelo sem OS')+'　|　Folha '+(i/8+1)+' de '+Math.ceil(linhas.length/8)+'</p><p><b>Unidade</b>　'+esc(o.unidade_nome||'_____________________________________________________')+'<br><b>Endereço</b>　'+esc(local(o.unidade_id).endereco||'_____________________________________________________')+'<br><b>Empresa</b>　'+esc(nome)+'</p><p>Visita ____ / ____ / ______　 Entrada ____:____　 Saída ____:____</p><div class="visita">'+tabela2(['Patrimônio','Sala / ambiente','Marca e especificação','Serviços executados / impedimentos'],pagina)+'</div><div class="assina">Observações _________________________________________________________<br><br>____________________________________________________________________<br><br><br>_______________________________　　　 _______________________________<br>Técnico da empresa　　　　　　　　　　 Responsável da unidade<br>Nome e assinatura　　　　　　　　　　 Nome e assinatura</div>'+creditoSIS+'</div>')
  }
  return partes.join('')
 }
@@ -350,8 +366,8 @@ async function fichaEmitida(o){
  if(!itens.length)throw Error('OS sem itens disponíveis.')
  return montarFicha(o,itens.map(i=>i.equipamento_snapshot))
 }
-function imprimirFolhas(html){el('papel').innerHTML=html;window.print()}
-async function ficha(id){imprimirFolhas(await fichaEmitida(orders.find(o=>o.id==id)))}
+function imprimirFolhas(html){el('papel').innerHTML=html;return imprimirDocumento()}
+async function ficha(id){return imprimirFolhas(await fichaEmitida(orders.find(o=>o.id==id)))}
 async function emitirFichas(prever){
  const alvo=campoFicha('alvo')?.value
  const lista=fichasDisponiveis().filter(l=>alvo==='todas'||l.id==alvo)
@@ -362,7 +378,7 @@ async function emitirFichas(prever){
  else html.push(montarFicha({unidade_id:u?.id,unidade_nome:u?.nome,empresa_id:u?.empresa,competencia:mes},u?cobertos(u.id).sort((a,b)=>a.ambiente.localeCompare(b.ambiente,'pt-BR')):Array(8).fill({})))
  }
  if(prever){el('amostra').innerHTML=html.join('');el('amostra').scrollIntoView({block:'start'})}
- else imprimirFolhas(html.join(''))
+ else return imprimirFolhas(html.join(''))
 }
 function validarFotos(files){
  for(const f of files)if(!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>6291456)throw Error('Verifique o formato e o limite de 6 MB de cada imagem.')
