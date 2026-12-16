@@ -17,9 +17,11 @@ main{max-width:1120px;margin:auto;padding:26px 5%}section,details,article{backgr
 article{flex:1;min-width:125px}article b{display:block;font-size:28px}small,label,p{color:#abbad2}button,input,select,textarea{font:inherit;background:#222d42;color:inherit;border:1px solid #35415a;padding:11px;border-radius:9px;max-width:100%}
 input,select,textarea{display:block;width:100%;margin-top:5px}button,summary{cursor:pointer;font-weight:700}button:hover,.on,form button{background:#285fc2;border-color:#4785eb}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));align-items:end;gap:12px;margin:14px 0}
 summary{line-height:2}summary b{margin-right:10px}h2{margin-top:28px}#msg{position:sticky;top:0;z-index:2;background:#553723;color:white;padding:12px}#msg:empty{display:none}#login{max-width:400px;margin:10vh auto;display:grid;grid-template-columns:1fr}img{width:112px;height:95px;object-fit:cover;border-radius:8px}body.busy{pointer-events:none;opacity:.72}details details{background:#111722}p,summary{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:18px 0}td,th{text-align:left;padding:10px;border-bottom:1px solid #35415a}th{color:#89baff}#papel{display:none}
+@media print{body>*{display:none!important}#papel{display:block!important}body,body.busy,#papel *{background:white;color:black;opacity:1;font-size:10pt}#papel h2{font-size:14pt}td,th{padding:5px}tr{break-inside:avoid}#papel div{overflow:visible!important}}
 </style></head><body>
 <header><strong><i class="fa-solid fa-snowflake"></i> ManutOS <b>2.0</b></strong><span>Gestão de Climatização</span><div id="who"></div></header>
-<div id="msg" role="status"></div><main id="app"></main>
+<div id="msg" role="status"></div><div id="papel"></div><main id="app"></main>
 <script>
 const db=supabase.createClient('https://whrvsexngphgucpnibus.supabase.co','sb_publishable_HMw5Zod77Ym_PC1fbowfPA_7By4N_mS',{auth:{storageKey:'manutos-clima-v2'}})
 const el=id=>document.getElementById(id), app=el('app')
@@ -52,8 +54,8 @@ async function refresh(){
  render()
 }
 function editor(q={}){
- return form('equipamento','Salvar aparelho',(q.id?'':select('unidade','Unidade',units))+field('nota','Ambiente',q.ambiente,'text',true)+
- field('patrimonio','Patrimônio',q.patrimonio)+field('marca','Marca',q.marca)+field('modelo','Modelo',q.modelo)+field('serie','Número de série',q.serie)+field('btu','BTU/h',q.capacidade_btu,'number')+field('tipo','Tipo',q.tipo)+select('situacao','Situação',choices('ativo inoperante desativado'),q.situacao)+select('coberto','Incluir na preventiva',[{id:'true',nome:'Sim'},{id:'false',nome:'Não'}],String(q.coberto??true)),q.id)
+ return form('equipamento','Salvar aparelho',select('unidade','Unidade',units,q.unidade_id)+field('nota','Ambiente',q.ambiente,'text',true)+
+ field('patrimonio','Patrimônio',q.patrimonio)+field('marca','Marca',q.marca)+field('modelo','Modelo',q.modelo)+field('serie','Número de série',q.serie)+field('btu','BTU/h',q.capacidade_btu,'number')+field('tipo','Tipo',q.tipo)+select('situacao','Situação',choices('ativo inoperante desativado'),q.situacao)+select('coberto','Incluir na preventiva',[{id:'true',nome:'Sim'},{id:'false',nome:'Não'}],String(q.coberto??true))+(q.id?field('motivo','Motivo da alteração'):''),q.id)
 }
 let previa=[]
 function medicao(){
@@ -76,15 +78,66 @@ function medicao(){
  }
  el('buscaLSA').oninput=listar;listar()
 }
+const checks={filtros:'Limpeza dos filtros',dreno:'Verificação do dreno',teste:'Teste de funcionamento'}
+function marcar(i){
+ return select('resultado','Resultado',[{id:'',nome:'Selecione'},{id:'executado',nome:'Executado'},{id:'impedido',nome:'Impedido'}],i.status)+
+ Object.entries(checks).map(([k,v])=>'<label><input style="display:inline;width:auto" type="checkbox" name="'+k+'" '+(i.checklist?.[k]?'checked':'')+'> '+v+'</label>').join('')
+}
+function servico(i){
+ return esc([i.tecnico,i.diagnostico,...Object.keys(checks).filter(k=>i.checklist?.[k]).map(k=>checks[k]),i.glosa&&'Glosa · '+i.glosa].filter(Boolean).join(' · '))
+}
+function imprimir(titulo,conteudo){
+ el('papel').innerHTML='<h2>ManutOS · '+esc(titulo)+'</h2>'+conteudo
+ window.print()
+}
+let relatorio='',financeiro='',selecao={},linhas=[]
+function motivo(r){
+ if(r.execucao==='impedido')return 'Impedido'
+ if(r.execucao!=='executado')return 'Pendente'
+ if(r.glosa)return 'Glosa · '+r.glosa
+ if(r.corretiva)return 'Corretiva aberta'
+ if(r.status!=='concluida')return 'Sem validação'
+ return ''
+}
+const reais=c=>(c/100).toLocaleString('pt-BR',{currency:'BRL',style:'currency'})
+const tabela2=(tit,rows)=>'<div style="overflow:auto"><table><thead><tr>'+tit.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+function painel(){
+ const empresa=companies.find(c=>c.id===selecao.empresa)
+ const mes=selecao.mes?.slice(0,7)||new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date()).slice(0,7)
+ app.innerHTML+='<h2>Medição por competência</h2><section>'+form('medir','Consultar',select('empresa','Prestadora',companies,selecao.empresa)+field('competencia','Mês',mes,'month',true)+field('valor','R$ por aparelho',selecao.valor||'46,80','text',true))+'<small>R$ 46,80 é a referência da LSA. Confira o preço e a vigência antes de usar. Apenas preventivas emitidas no sistema entram nesta consulta.</small></section>'
+ if(!empresa||!linhas.length){app.innerHTML+='<p>'+(empresa?'Nenhuma OS preventiva para esta empresa no mês.':'Selecione a competência e consulte. A posição importada de dezembro permanece em Prévia LSA.')+'</p>';return}
+ const aptas=linhas.filter(r=>!motivo(r)),c=selecao.centavos,grupos=new Map(),locais=new Map()
+ for(const r of linhas){
+ const k=(r.empenho||'Sem empenho')+' · '+(r.recurso||'A definir')
+ if(!grupos.has(k))grupos.set(k,[])
+ grupos.get(k).push(r)
+ if(!locais.has(r.unidade))locais.set(r.unidade,[])
+ locais.get(r.unidade).push(r)
+ }
+ const resumo=Array.from(grupos,([k,a])=>{const n=a.filter(r=>!motivo(r)).length;return [k,a.length,n,a.length-n,reais(n*c)]})
+ const sem=aptas.filter(r=>!r.empenho).length
+ const cab='<p>'+esc(empresa.nome)+' · '+mes+' · '+reais(c)+' por aparelho</p><h2>'+reais(aptas.length*c)+' · '+aptas.length+' de '+linhas.length+' elegíveis</h2><p>'+sem+' elegíveis sem empenho. Prévia sujeita à conferência da fiscalização. Corretivas autorizadas sem execução até o fim da competência excluem o aparelho uma única vez.</p>'+tabela2(['Empenho e recurso','Itens','Elegíveis','Excluídos','Prévia'],resumo)
+ financeiro=cab+tabela2(['OS','Unidade','Patrimônio','Sala','Resultado','Empenho','Valor'],linhas.map(r=>[r.os,r.nome,r.pat,r.amb,motivo(r)||'Elegível',r.empenho||'Pendente',reais(motivo(r)?0:c)]))
+ app.innerHTML+='<section>'+cab+btn('imprimir','Imprimir prévia / PDF')+'</section><h2>Conferência e rateio por unidade</h2>'+Array.from(locais,([id,rs])=>{
+ const r=rs[0],n=rs.filter(x=>!motivo(x)).length
+ return '<details><summary>'+esc(r.nome)+' · '+n+'/'+rs.length+' · '+reais(n*c)+' · '+esc(r.empenho||'Sem empenho')+'</summary>'+form('rateio','Salvar no mês',field('empenho','Empenho (número/ano)',r.empenho,'text',true)+field('recurso','Recurso e programa',r.recurso,'text',true),id)+tabela2(['OS','Patrimônio','Ambiente','Situação'],rs.map(x=>[x.os,x.pat,x.amb,motivo(x)||'Elegível']))+'</details>'
+ }).join('')
+}
+async function consultar(){
+ if(selecao.empresa)linhas=await rpc('medir',selecao)
+ render()
+}
+
 function render(){
- const tabs=['OS',...(role==='empresa'?[]:['Corretiva']),...(role==='gestor'?['Aparelhos','Unidades','Medição']:[])]
+ const tabs=['OS',...(role==='empresa'?[]:['Corretiva']),...(role==='gestor'?['Aparelhos','Unidades','Medição','Prévia LSA']:[])]
  app.innerHTML='<nav>'+tabs.map(t=>btn('tab',t,t).replace('<button','<button class="'+(page===t?'on':'')+'"')).join('')+btn('refresh','↻ Atualizar')+'</nav>'
- if(page==='Medição'&&role==='gestor')return medicao()
+ if(page==='Prévia LSA'&&role==='gestor')return medicao()
+ if(page==='Medição'&&role==='gestor')return painel()
  if(page==='Unidades'){
  app.innerHTML+='<h2>Unidades e contratos</h2><section>'+form('unidade','Adicionar unidade',field('nota','Unidade','','text',true))+form('empresa','Adicionar empresa',field('nota','Empresa de manutenção','','text',true))+'</section>'+units.map(u=>'<section><b>'+esc(u.nome)+'</b> · ID '+u.id+form('cobertura','Salvar vínculo',select('empresa','Empresa responsável',[{id:'-',nome:'Sem cobertura'},...companies],u.empresa),u.id)+'</section>').join('')+btn('gerar','Gerar preventivas faltantes deste mês');return
  }
  if(page==='Aparelhos'){
- app.innerHTML+='<h2>Inventário · '+equip.length+'</h2><details><summary>＋ Cadastrar aparelho</summary>'+editor()+'</details>'+equip.map(q=>'<details><summary>'+esc(unit(q.unidade_id)+' · '+desc(q)+' · '+q.situacao)+'</summary>'+editor(q)+'</details>').join('');return
+ app.innerHTML+='<h2>Inventário · '+equip.length+'</h2><details><summary>＋ Cadastrar aparelho</summary>'+editor()+'</details>'+equip.map(q=>'<details><summary>'+esc(unit(q.unidade_id)+' · '+desc(q)+' · '+q.situacao)+'</summary>'+btn('editar','Editar ou transferir',q.id)+btn('historico','Histórico',q.id)+'<div id="ed'+q.id+'"></div></details>').join('');return
  }
  if(page==='Corretiva'){
  const list=equip.filter(q=>q.situacao!=='desativado').map(q=>({id:q.id,nome:unit(q.unidade_id)+' · '+desc(q)}))
@@ -109,12 +162,16 @@ async function detail(id){
  const action={
  'gestor/aguardando_autorizacao':btn('autorizar','Liberar para empresa',id)+form('rejeitar','Rejeitar',field('nota','Motivo','','text',true),id),
  'empresa/autorizada':btn('iniciar','Iniciar execução',id),
- 'empresa/em_execucao':items.every(i=>i.status==='executado')?btn('finalizar','Enviar à unidade',id):'Registre todos os aparelhos para finalizar.',
+ 'empresa/em_execucao':items.every(i=>i.status!=='pendente')?btn('finalizar','Enviar à unidade',id):'Registre todos os aparelhos para finalizar.',
  'unidade/aguardando_confirmacao':btn('confirmar','Confirmar atendimento',id),
  'gestor/aguardando_validacao':btn('validar','Validar e concluir',id)
  }[stage]||''
  const target=el('os'+id)
- target.innerHTML=items.map(i=>'<article>'+esc(desc(i.equipamento_snapshot))+' · '+esc(i.status)+'<p>'+esc([i.tecnico,i.diagnostico].filter(Boolean).join(' — '))+'</p>'+(stage==='empresa/em_execucao'?form('registrar','Registrar execução','<input type="hidden" name="item" value="'+i.id+'">'+field('tecnico','Técnico',i.tecnico,'text',true)+field('nota','Diagnóstico e serviço',i.diagnostico,'text',true),id):'')+'</article>').join('')+action+'<h3>Histórico</h3>'+events.map(e=>'<p>'+new Date(e.criado_em).toLocaleString('pt-BR')+' · '+label(e.evento)+' '+esc(e.detalhes.nota)+'</p>').join('')+'<h3>Fotos</h3>'+(['concluida','rejeitada'].includes(o.status)?'':form('foto','Anexar foto','<label>JPG, PNG ou WebP até 6 MB. Evite pacientes e prontuários.<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>',id))
+ const prev=o.tipo==='preventiva'
+ const glosar=i=>prev&&role==='gestor'&&i.status==='executado'&&['aguardando_validacao','concluida'].includes(o.status)?form(i.glosa?'reverter':'glosar',i.glosa?'Reverter glosa':'Glosar aparelho','<input type="hidden" name="item" value="'+i.id+'">'+field('nota','Justificativa','','text',true),id):''
+ const impresso='<p>'+esc(o.unidade_nome)+' · '+esc(o.tipo)+' · '+esc(o.competencia.slice(0,7))+' · '+label(o.status)+'</p>'+tabela2(['Patrimônio','Ambiente','Equipamento','Resultado','Serviço e técnico'],items.map(i=>[i.equipamento_snapshot.patrimonio,i.equipamento_snapshot.ambiente,desc(i.equipamento_snapshot),i.status,servico(i)]))+'<br><br><p>_________________________　　_________________________</p><p>Técnico da empresa　　　　　　 Responsável da unidade</p>'
+ target.innerHTML=btn('relatorio','Relatório operacional / PDF',id)+items.map(i=>'<article>'+esc(desc(i.equipamento_snapshot))+' · '+esc(i.status)+'<p>'+servico(i)+'</p>'+glosar(i)+(stage==='empresa/em_execucao'?form('registrar','Registrar execução','<input type="hidden" name="item" value="'+i.id+'">'+field('tecnico','Técnico',i.tecnico,'text',true)+(prev?marcar(i):'')+field('nota','Serviço ou motivo do impedimento',i.diagnostico,'text',true),id):'')+'</article>').join('')+action+'<h3>Histórico</h3>'+events.map(e=>'<p>'+new Date(e.criado_em).toLocaleString('pt-BR')+' · '+label(e.evento)+' '+esc(e.detalhes.nota)+'</p>').join('')+'<h3>Fotos</h3>'+(['concluida','rejeitada'].includes(o.status)?'':form('foto','Anexar foto','<label>JPG, PNG ou WebP até 6 MB. Evite pacientes e prontuários.<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>',id))
+ target.querySelector('[data-action="relatorio"]').onclick=evt=>{evt.stopPropagation();imprimir('Relatório operacional · OS '+id,impresso)}
  const files=await data(bucket.list(String(id)))
  if(files.length){
  const links=await data(bucket.createSignedUrls(files.map(f=>id+'/'+f.name),600))
@@ -128,10 +185,24 @@ async function run(fn){
  finally{busy=false;document.body.classList.remove('busy')}
 }
 async function act(a,id,d={}){
- if(a==='sair'){await data(db.auth.signOut({scope:'local'}));previa=[];orders=equip=units=companies=[];page='OS';filter='';return login()}
+ if(a==='sair'){await data(db.auth.signOut({scope:'local'}));el('papel').innerHTML='';linhas=[];selecao={};financeiro='';previa=[];orders=equip=units=companies=[];page='OS';filter='';return login()}
  if(a==='login'){await data(db.auth.signInWithPassword(d));app.innerHTML='';return refresh()}
- if(a==='tab'){if(id==='Medição'&&role==='gestor')previa=await data(db.rpc('clima_previa_lsa'));page=id;filter='';return render()}
- if(a==='refresh'){if(page==='Medição')previa=await data(db.rpc('clima_previa_lsa'));return refresh()}
+ if(a==='tab'){if(id==='Prévia LSA'&&role==='gestor')previa=await data(db.rpc('clima_previa_lsa'));page=id;filter='';return render()}
+ if(a==='refresh'){if(page==='Medição')return consultar();if(page==='Prévia LSA')previa=await data(db.rpc('clima_previa_lsa'));return refresh()}
+ if(a==='editar'){el('ed'+id).innerHTML=editor(equip.find(q=>q.id==id));return}
+ if(a==='historico'){
+ const hist=await rpc(a,{id})
+ const nome=x=>[unit(x.unidade_id),x.ambiente,x.patrimonio,x.situacao].filter(Boolean).join(' · ')
+ el('ed'+id).innerHTML=hist.length?hist.map(m=>'<p>'+new Date(m.criado).toLocaleString('pt-BR')+' · '+esc(nome(m.anterior))+' → '+esc(nome(m.atual))+' · '+esc(m.motivo)+'</p>').join(''):'<p>Sem alterações registradas desde a importação.</p>';return
+ }
+ if(a==='medir'){
+ const v=d.valor.trim().replace(',','.')
+ if(!/^\d{1,6}(\.\d{1,2})?$/.test(v)||Number(v)<=0)throw Error('Informe um valor positivo com até dois decimais.')
+ selecao={empresa:d.empresa,mes:d.competencia+'-01',valor:d.valor,centavos:Math.round(Number(v)*100)}
+ linhas=[];return consultar()
+ }
+ if(a==='rateio'){await rpc('rateio',{...selecao,...d,unidade:id});await consultar();el('msg').textContent='Rateio salvo para a competência.';return}
+ if(a==='imprimir')return imprimir('Prévia de medição',financeiro)
  if(a==='detalhe')return detail(id)
  if(a==='foto'){
  const f=d.foto
