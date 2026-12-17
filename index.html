@@ -259,7 +259,7 @@ function cadastros(){
  app.innerHTML+=painelLote()+'<details><summary>＋ Cadastrar empresa</summary>'+form('empresa','Salvar empresa',field('nota','Razão social','','text',true))+'</details>'+companies.map(e=>'<section><h3>'+esc(e.nome)+'</h3><p>'+units.filter(u=>u.empresa===e.id).length+' unidades vinculadas</p>'+usuarios.filter(a=>a.empresa===e.id).map(usuarioLinha).join('')+acessoForm(null,e.id)+'</section>').join('')+'<h2>Vínculos por unidade</h2><p>Ao vincular, a rotina diária poderá gerar a preventiva do mês e liberá-la à empresa.</p>'+units.map(u=>'<details><summary>'+esc(u.nome)+' · '+esc(empresa(u.empresa))+'</summary>'+vinculo(u)+'</details>').join('');if(el('locaisLote')){contarLote();el('locaisLote').onchange=()=>contarLote()}return
  }
  if(page==='Acessos'){
- app.innerHTML+='<section><h3>Novo acesso de unidade</h3><p>Escolha a unidade e informe o e-mail. Entregue o código em canal privado. No primeiro acesso, o usuário cria a senha e confirma o e-mail. Só verá os aparelhos e as OS da unidade vinculada.</p>'+acessoForm()+go('Unidades','Cadastrar unidade')+go('Empresas','Criar acesso de empresa')+'</section><section><h3>Contas e convites</h3>'+usuarios.map(usuarioLinha).join('')+'</section>';return
+ app.innerHTML+='<section><h3>Novo acesso de unidade</h3><p>Escolha a unidade e informe o e-mail. Entregue o código em canal privado. O código é pessoal e substitui a confirmação por e-mail. Confira a identidade do destinatário antes de entregá-lo. Só verá os aparelhos e as OS da unidade vinculada.</p>'+acessoForm()+go('Unidades','Cadastrar unidade')+go('Empresas','Criar acesso de empresa')+'</section><section><h3>Contas e convites</h3>'+usuarios.map(usuarioLinha).join('')+'</section>';return
  }
 }
 function usuarioLinha(a){
@@ -571,14 +571,26 @@ async function run(fn){
  finally{busy=false;document.body.classList.remove('busy')}
 }
 async function act(a,id,d={},files=[]){ if(a==='primeiro'){
- app.innerHTML='<section id="login"><h2>Primeiro acesso</h2><p>Use o e-mail autorizado pelo gestor. Após confirmar o e-mail, entre com a senha e informe o código fornecido pelo gestor.</p>'+form('cadastrar','Criar minha conta',field('email','E-mail autorizado','','email',true)+field('password','Crie uma senha','','password',true))+btn('voltar','Já tenho senha')+'</section>';return
+ app.innerHTML='<section id="login"><h2>Primeiro acesso</h2><p>Digite o e-mail exato do convite e o código recebido em particular. Escolha uma senha com pelo menos 8 caracteres. Não será enviado e-mail de confirmação.</p>'+form('cadastrar','Criar minha conta',field('email','E-mail autorizado','','email',true)+field('codigo','Código de convite','','text',true)+field('password','Crie uma senha','','password',true)+field('repetir','Confirme a senha','','password',true))+btn('voltar','Já tenho senha')+'</section>';return
  }
  if(a==='voltar')return login()
  if(a==='cadastrar'){
- if(d.password.length<8)throw Error('Use pelo menos oito caracteres na senha.')
- const res=await data(db.auth.signUp({email:d.email.trim(),password:d.password,options:{emailRedirectTo:location.origin+location.pathname}}))
- if(res.session)return refresh()
- login();el('msg').textContent='Confira seu e-mail de confirmação. Depois volte e entre com a senha. Se já tinha conta, use a senha anterior.';return
+ const email=d.email.trim().toLowerCase(),codigo=d.codigo.trim(),password=d.password
+ if(!codigo)throw Error('Informe o código do convite.')
+ if(password!==d.repetir)throw Error('As senhas não coincidem.')
+ if(password.length<8||new TextEncoder().encode(password).length>72)throw Error('Use ao menos 8 caracteres e no máximo 72 bytes na senha.')
+ const {data:res,error}=await db.functions.invoke('clima-primeiro-acesso',{body:{email,codigo,password}})
+ if(error||!res)throw Error('Não foi possível consultar o cadastro. Confira a conexão e tente novamente.')
+ if(res.status==='invalido')throw Error('Confira o e-mail completo, o código e a validade do convite. Após 10 erros, aguarde 10 minutos.')
+ if(res.status==='senha')throw Error('Escolha uma senha mais forte e tente novamente.')
+ if(res.status==='existente'){login();el('msg').textContent='Já existe uma conta para esse e-mail. Entre com a senha atual e informe o código quando solicitado.';return}
+ if(res.status!=='criado')throw Error('Não foi possível criar a conta. Consulte o gestor.')
+ const acesso=await db.auth.signInWithPassword({email,password})
+ if(acesso.error){login();el('msg').textContent='Conta criada. Entre com sua senha e informe o código do convite.';return}
+ app.innerHTML=''
+ page='Painel'
+ try{await rpc('ativar',{codigo})}finally{await refresh()}
+ return
  }
  if(a==='ativar'){await rpc(a,d);page='Painel';return refresh()}
  if(a==='convidar'){
@@ -586,7 +598,7 @@ async function act(a,id,d={},files=[]){ if(a==='primeiro'){
  const codigo=await rpc(a,d)
  await refresh()
  const box=document.createElement('section');box.className='tip';box.innerHTML='<h3>Primeiro acesso · '+esc(d.email)+'</h3><p>Envie em canal privado. Este código não será exibido novamente. Válido por sete dias.</p><textarea readonly></textarea>'+btn('copiar','Copiar instruções')+btn('dispensar','Fechar')
- box.querySelector('textarea').value='Acesse '+location.origin+location.pathname+' e escolha Primeiro acesso. Use '+d.email+', confirme o e-mail, entre e informe o código '+codigo
+ box.querySelector('textarea').value='Acesse '+location.origin+location.pathname+' e escolha Primeiro acesso. Use '+d.email+' e o código pessoal '+codigo+'. Crie sua senha na tela. Se já tem conta, entre com a senha atual e informe o código quando solicitado. Não compartilhe o código.'
  box.id='convite';app.prepend(box);box.scrollIntoView();return
  }
  if(a==='copiar'){const t=el('convite').querySelector('textarea');t.select();await navigator.clipboard.writeText(t.value);el('msg').textContent='Instruções copiadas.';return}
