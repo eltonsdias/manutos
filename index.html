@@ -87,9 +87,9 @@ const form=(a,t,body,id='')=>'<form data-action="'+a+'" data-id="'+id+'">'+body+
 async function data(req){const {error,data}=await req;if(error)throw error;return data}
 const rpc=(acao,d={})=>data(db.rpc('clima_operar',{acao,d}))
 let perfil,units,companies,orders,equip,page='Painel',role,filter='',busy=false
-async function all(table){
+async function all(table,colunas='*'){
  const rows=[]
- for(;;){const part=await data(db.from('clima_'+table).select('*').order('id',{ascending:false}).range(rows.length,rows.length+499));rows.push(...part);if(part.length<500)return rows}
+ for(;;){const part=await data(db.from('clima_'+table).select(colunas).order('id',{ascending:false}).range(rows.length,rows.length+499));rows.push(...part);if(part.length<500)return rows}
 }
 function login(){document.body.classList.add('auth');el('menu').innerHTML=''
  el('who').innerHTML=''
@@ -317,33 +317,101 @@ function salvarRelatorio(titulo,contexto,quadros){
  link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
-function relatorios(visao='equip'){
- const inventario=visao==='equip',titulo=inventario?'Aparelhos':'Ordens de serviço'
+const dataSP=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'})
+const diaSP=d=>dataSP.format(new Date(d))
+const dataBR=d=>diaSP(d).split('-').reverse().join('/')
+function indicadores(f,extra,agora=Date.now()){
+ const localOk=o=>!f.unidade||String(o.unidade_id)===f.unidade
+ const nome=o=>unit(o.unidade_id)||o.unidade_nome||'Unidade '+o.unidade_id
+ if(f.visao==='baixas'){
+  const hist=extra.baixas.filter(m=>localOk(m)&&(!f.competRel||diaSP(m.criado).startsWith(f.competRel)))
+  const conhecidos=new Set(extra.baixas.map(m=>String(m.id)))
+  const semData=f.competRel?[]:equip.filter(q=>localOk(q)&&q.situacao==='desativado'&&!conhecidos.has(String(q.id)))
+  const cols=['Unidade','Patrimônio','Ambiente','Tipo']
+  const registro=m=>[nome(m),m.patrimonio||'ID '+m.id,m.ambiente,tipoEquip(m)]
+  const quadros=[['Movimentações de baixa',['Data',...cols,'Motivo'],hist.map(m=>[dataBR(m.criado),...registro(m),m.motivo?.trim()||'Não informado'])]]
+  if(!f.competRel)quadros.push(['Baixados sem data de baixa registrada',cols,semData.map(registro)])
+  return {tit:['Baixas registradas','Sem motivo','Aparelhos distintos'],totais:[hist.length,hist.filter(m=>!m.motivo?.trim()).length,new Set(hist.map(m=>m.id)).size],quadros}
+ }
+ const os=orders.filter(o=>localOk(o)&&(!f.competRel||o.competencia.startsWith(f.competRel)))
+ const validas=os.filter(o=>!['rejeitada','cancelada'].includes(o.status))
+ const prev=validas.filter(o=>o.tipo==='preventiva')
+ const pct=g=>g.length?(100*g.filter(o=>o.status==='concluida').length/g.length).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—'
+ const fila=os.filter(pendente).sort((a,b)=>Date.parse(a.criado_em)-Date.parse(b.criado_em))
+ const idade=o=>(agora-Date.parse(o.criado_em))/86400000
+ const faixas=[7,15,30].map(n=>['Mais de '+n+' dias',fila.filter(o=>idade(o)>n).length])
+ const fim=new Map()
+ for(const ev of extra.eventos)if(ev.evento==='finalizar')fim.set(ev.ordem_id,Math.max(fim.get(ev.ordem_id)||0,Date.parse(ev.criado_em)))
+ const atendidas=validas.filter(o=>['aguardando_confirmacao','aguardando_validacao','concluida'].includes(o.status)&&fim.get(o.id)>=Date.parse(o.autorizado_em))
+ const media=g=>g.length?(g.reduce((n,o)=>n+fim.get(o.id)-Date.parse(o.autorizado_em),0)/3600000/g.length).toLocaleString('pt-BR',{maximumFractionDigits:2})+' h':'—'
+ const corretivas=new Map(validas.filter(o=>o.tipo==='corretiva').map(o=>[o.id,o]))
+ const repetidos=new Map()
+ for(const item of extra.itens){
+  const o=corretivas.get(item.ordem_id),id=item.equipamento_id
+  if(!o||id==null)continue
+  if(!repetidos.has(id))repetidos.set(id,new Map())
+  repetidos.get(id).set(o.id,o)
+ }
+ const reincidentes=[]
+ for(const [id,map] of repetidos){
+  if(map.size<2)continue
+  const q=equip.find(q=>q.id===id),lista=[...map.values()]
+  reincidentes.push([q?.patrimonio||'ID '+id,[...new Set(lista.map(nome))].join(', '),map.size,lista.map(o=>'#'+o.id).join(', ')])
+ }
+ const ranking=agruparRelatorio(os,o=>o.unidade_id,nome,g=>[g.length,g.filter(o=>o.tipo==='corretiva').length,g.filter(o=>o.tipo==='preventiva').length,g.filter(pendente).length])
+ const ordem=(a,b)=>b[1]-a[1]
+ return {tit:['OS pendentes','Tempo médio','Preventivas concluídas','Aparelhos reincidentes'],totais:[fila.length,media(atendidas),pct(prev),reincidentes.length],
+ quadros:[
+ ['Pendências acumuladas desde a abertura',['Faixa','OS'],faixas],
+ ['Pendências mais antigas',['OS','Unidade','Serviço','Abertura','Dias completos','Etapa'],fila.map(o=>[o.id,nome(o),o.tipo,dataBR(o.criado_em),Math.max(0,Math.floor(idade(o))),est[o.status]])],
+ ['Atendimento por prestadora',['Empresa','OS finalizadas','Tempo médio'],agruparRelatorio(atendidas,o=>o.empresa_id,o=>empresa(o.empresa_id),g=>[g.length,media(g)])],
+ ['Preventivas por unidade',['Unidade','Emitidas válidas','Concluídas','Cumprimento'],agruparRelatorio(prev,o=>o.unidade_id,nome,g=>[g.length,g.filter(o=>o.status==='concluida').length,pct(g)])],
+ ['Ranking de unidades por volume de OS',['Unidade','Total','Corretivas','Preventivas','Pendentes'],ranking.sort(ordem)],
+ ['Aparelhos com duas ou mais corretivas',['Patrimônio','Unidades nas OS','Corretivas','Ordens'],reincidentes.sort((a,b)=>b[2]-a[2])]
+ ]}
+}
+async function relatorios(visao='equip',unidade=''){
+ const inventario=visao==='equip',baixas=visao==='baixas',analise=visao==='analise'
+ const opcoes={equip:'Aparelhos',os:'Ordens de serviço',analise:'Indicadores de manutenção',baixas:'Histórico de baixas'}
+ const titulo=opcoes[visao],extra={}
+ if(analise||baixas){
+  const aviso=document.createElement('section')
+  aviso.textContent='Carregando '+titulo.toLowerCase()+'…'
+  app.append(aviso)
+  try{
+   if(baixas)extra.baixas=await data(db.rpc('clima_baixas_relatorio'))
+   else [extra.itens,extra.eventos]=await Promise.all([all('ordem_itens','ordem_id,equipamento_id'),all('eventos','ordem_id,evento,criado_em')])
+  }finally{aviso.remove()}
+  if(role!=='gestor'||page!=='Relatórios')return
+ }
  const filtro=(n,t,opcoes,todos)=>select(n,t,[{id:'',nome:todos},...Object.entries(opcoes).map(([id,nome])=>({id,nome}))],'').replace(' required','')
  const tipos=[...new Set(equip.map(tipoEquip))].sort((a,b)=>a.localeCompare(b,'pt-BR'))
  app.innerHTML+='<section id="relFiltros"><div class="tabline">'+
-  select('visao','Relatório',[{id:'equip',nome:'Aparelhos'},{id:'os',nome:'Ordens de serviço'}],visao)+
-  unidadeSelect().replace(' required','')+
+  select('visao','Relatório',Object.entries(opcoes).map(([id,nome])=>({id,nome})),visao)+
+  unidadeSelect(unidade).replace(' required','')+
   (inventario?filtro('modeloRel','Tipo de aparelho',Object.fromEntries(tipos.map(t=>[t,t])),'Todos os tipos')+
    filtro('estadoRel','Situação',situacoes,'Todas as situações'):
+   analise||baixas?field('competRel',baixas?'Mês da baixa':'Competência','','month'):
    field('competRel','Competência','','month')+filtro('servRel','Serviço',{preventiva:'Preventiva',corretiva:'Corretiva'},'Todos os serviços')+
    filtro('etapaRel','Etapa',{pendentes:'Todas as pendentes',...est},'Todas as etapas'))+
   '</div><div class="spread"><button type="button" id="relLimpar">Limpar filtros</button><div><button id="relCSV">Exportar CSV</button><button id="relPDF">'+ico('print')+'Imprimir / PDF</button></div></div></section><div id="relResultado"></div>'
  const box=el('relFiltros'),campos=Array.from(box.querySelectorAll('select,input'))
  const desenhar=()=>{
   const f=Object.fromEntries(campos.map(c=>[c.name,c.value]))
-  const {tit,totais,quadros}=dadosRelatorio(f)
-  const contexto=campos.slice(1).map(c=>c.tagName==='SELECT'?c.selectedOptions[0].textContent:c.value?fmtMes(c.value):'Todas as competências').join(' · ')
-  const nota=inventario?'Situação atual do cadastro. Baixados correspondem aos aparelhos desativados.':
+  const {tit,totais,quadros}=analise||baixas?indicadores(f,extra):dadosRelatorio(f)
+  const contexto=campos.slice(1).map(c=>c.tagName==='SELECT'?c.selectedOptions[0].textContent:c.value?fmtMes(c.value):'Todos os meses').join(' · ')
+  const nota=baixas?'Cada baixa registrada conta uma vez, mesmo se o aparelho voltou à ativa. Baixados sem data aparecem apenas na consulta de todos os meses.':
+   analise?'Posição em '+dataBR(Date.now())+'. As faixas de dias são cumulativas. O tempo médio vai da autorização à última finalização pela empresa, em horas corridas. O cumprimento mede OS preventivas concluídas sobre emitidas válidas. Reincidência indica corretivas repetidas no mesmo aparelho, sem presumir defeito idêntico. Canceladas e rejeitadas entram apenas no ranking. O traço indica ausência de base para cálculo.':
+   inventario?'Situação atual do cadastro. Baixados correspondem aos aparelhos desativados.':
    'A competência identifica a OS. A etapa é a atual. Pendentes incluem as ordens em liberação, liberadas, em execução e em conferência pela unidade ou pelo gestor.'
   const cab='<p>'+esc(contexto)+'</p><p>'+nota+'</p>'
-  const corpo=totais[0]?quadros.map(([t,h,rs])=>'<section><h3>'+t+'</h3>'+tabela2(h,rs)+'</section>').join(''):'<section>Nenhum registro para os filtros selecionados.</section>'
+  const corpo=quadros.some(([, ,rs])=>rs.length)?quadros.map(([t,h,rs])=>'<section><h3>'+t+'</h3>'+(rs.length?tabela2(h,rs):'<p>Sem registros neste recorte.</p>')+'</section>').join(''):'<section>Nenhum registro para os filtros selecionados.</section>'
   el('relResultado').innerHTML=cab+'<div class="tiles">'+tit.map((t,i)=>'<section>'+t+'<h2>'+totais[i]+'</h2></section>').join('')+'</div>'+corpo
   el('relCSV').onclick=()=>salvarRelatorio(titulo,contexto+' · '+nota,[['Resumo',tit,[totais]],...quadros])
   el('relPDF').onclick=()=>run(()=>imprimir(titulo,cab+tabela2(tit,[totais])+corpo))
  }
- const reiniciar=v=>{topo();relatorios(v)}
- box.onchange=e=>e.target.name==='visao'?reiniciar(e.target.value):desenhar()
+ const reiniciar=(v,u='')=>run(()=>{topo();return relatorios(v,u)})
+ box.onchange=e=>e.target.name==='visao'?reiniciar(e.target.value,box.querySelector('[name=unidade]').value):desenhar()
  el('relLimpar').onclick=()=>reiniciar(visao)
  desenhar()
 }
